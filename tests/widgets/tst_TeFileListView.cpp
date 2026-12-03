@@ -1779,3 +1779,34 @@ TEST_F(tst_TeFileListView, filename_width_limits_do_not_change_icon_mode_size_hi
     view.setFileNameWidthLimits(4, 8);
     EXPECT_EQ(delegate->sizeHint(iconOption, model.index(0, 0)), original);
 }
+
+TEST_F(tst_TeFileListView, list_mode_item_width_is_not_taken_from_last_item_after_icon_mode)
+{
+    // Icon modes enable uniform item sizes, which make QListView size every
+    // item from the last row. Returning to a list mode must disable that so a
+    // short last name does not truncate longer names.
+    QStandardItemModel model;
+    const QString longName = QStringLiteral("a_considerably_longer_file_name.txt");
+    model.appendRow(new QStandardItem(longName));
+    model.appendRow(new QStandardItem(QStringLiteral("b")));
+
+    TeFileListView view;
+    view.setModel(&model);
+    view.setFont(QFont(QStringLiteral("Courier New"), 10));
+    view.resize(600, 300);
+    view.show();
+    ASSERT_TRUE(QTest::qWaitForWindowExposed(&view));
+
+    const QFontMetrics metrics(view.font());
+    const int longNameWidth = metrics.horizontalAdvance(longName);
+
+    for (TeTypes::FileViewMode listMode : { TeTypes::FILEVIEW_SMALL_ICON, TeTypes::FILEVIEW_DETAIL_LIST }) {
+        view.setFileViewMode(TeTypes::FILEINFO_NONE, TeTypes::FILEVIEW_LARGE_ICON);
+        QCoreApplication::processEvents();
+        view.setFileViewMode(TeTypes::FILEINFO_NONE, listMode);
+        view.doItemsLayout();
+        QCoreApplication::processEvents();
+
+        EXPECT_GE(view.visualRect(model.index(0, 0)).width(), longNameWidth) << "mode " << listMode;
+    }
+}
