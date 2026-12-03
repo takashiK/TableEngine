@@ -85,12 +85,6 @@ TeSelectPathDialog::TeSelectPathDialog(QWidget *parent)
 	mp_tree->setHeaderHidden(true);
 	mp_tree->setAutoScroll(true);
 
-	//Enable horizontal scrolling for deep folder hierarchies.
-	mp_tree->header()->setStretchLastSection(false);
-	mp_tree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-	mp_tree->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-	mp_tree->setTextElideMode(Qt::ElideNone);
-
 	connect(mp_tree->selectionModel(), &QItemSelectionModel::currentChanged, this,
 		[this](const QModelIndex &current, const QModelIndex &/*previous*/)
 	    {
