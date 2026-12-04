@@ -28,10 +28,15 @@
  */
 
 #include <QFileSystemModel>
+#include <QHeaderView>
 
 TeFileTreeView::TeFileTreeView(QWidget *parent)
 	: QTreeView(parent)
 {
+	header()->setStretchLastSection(false);
+	header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+	setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	setTextElideMode(Qt::ElideNone);
 }
 
 TeFileTreeView::~TeFileTreeView()
