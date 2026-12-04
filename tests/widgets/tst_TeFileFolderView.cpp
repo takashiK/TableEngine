@@ -26,6 +26,8 @@
 #include <QItemSelectionModel>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QScrollBar>
+#include <QStandardItemModel>
 #include "widgets/TeFileFolderView.h"
 #include "widgets/TeFileListView.h"
 #include "widgets/TeFileTreeView.h"
@@ -86,6 +88,53 @@ public:
 
 }
 
+
+TEST(tst_TeFileTreeView, horizontal_scrollbar_tracks_long_folder_names)
+{
+	QStandardItemModel model;
+	auto* item = new QStandardItem(QString(180, QLatin1Char('W')));
+	model.appendRow(item);
+
+	TeFileTreeView view;
+	view.setModel(&model);
+	view.setHeaderHidden(true);
+	view.resize(260, 240);
+	view.show();
+
+	QTRY_VERIFY(view.horizontalScrollBar()->isVisible());
+	EXPECT_GT(view.horizontalScrollBar()->maximum(), 0);
+	view.horizontalScrollBar()->setValue(view.horizontalScrollBar()->maximum());
+	EXPECT_LE(view.visualRect(item->index()).right(), view.viewport()->rect().right());
+
+	item->setText("short");
+	QTRY_VERIFY(!view.horizontalScrollBar()->isVisible());
+	EXPECT_EQ(view.horizontalScrollBar()->maximum(), 0);
+}
+
+TEST(tst_TeFileTreeView, horizontal_scrollbar_tracks_expanded_hierarchy)
+{
+	QStandardItemModel model;
+	QStandardItem* parent = model.invisibleRootItem();
+	for (int i = 0; i < 24; ++i) {
+		auto* item = new QStandardItem("directory");
+		parent->appendRow(item);
+		parent = item;
+	}
+
+	TeFileTreeView view;
+	view.setModel(&model);
+	view.setHeaderHidden(true);
+	view.resize(260, 240);
+	view.expandAll();
+	view.show();
+
+	QTRY_VERIFY(view.horizontalScrollBar()->isVisible());
+	EXPECT_GT(view.horizontalScrollBar()->maximum(), 0);
+
+	view.collapseAll();
+	QTRY_VERIFY(!view.horizontalScrollBar()->isVisible());
+	EXPECT_EQ(view.horizontalScrollBar()->maximum(), 0);
+}
 
 TEST(tst_TeFileFolderView, refresh_reloads_size_and_restores_selection)
 {

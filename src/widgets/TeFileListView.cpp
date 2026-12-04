@@ -422,6 +422,9 @@ void TeFileListView::setFileViewMode(TeTypes::FileInfoFlags infoFlags, TeTypes::
 		QListView::setIconSize(QSize(-1, -1));
 		QListView::setWordWrap(false);
 		QListView::setResizeMode(QListView::Adjust);
+		// Icon modes enable uniform sizes; in list modes Qt would then size every
+		// item from the last row only, truncating longer file names.
+		QListView::setUniformItemSizes(false);
 		break;
 	case TeTypes::FILEVIEW_LARGE_ICON:
 		QListView::setViewMode(QListView::IconMode);
@@ -448,6 +451,7 @@ void TeFileListView::setFileViewMode(TeTypes::FileInfoFlags infoFlags, TeTypes::
 		QListView::setIconSize(QSize(-1, -1));
 		QListView::setWordWrap(false);
 		QListView::setResizeMode(QListView::Adjust);
+		QListView::setUniformItemSizes(false);
 		break;
 	}
 }
