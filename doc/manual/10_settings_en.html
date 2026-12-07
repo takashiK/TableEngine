@@ -49,19 +49,23 @@
 
   <p>
     This chapter covers how to customize TableEngine's behavior.
-    Each settings dialog is opened from the <span class="menu-path">Settings</span> menu.
+    Each settings dialog is opened from the <span class="menu-path">Setting</span> menu.
   </p>
+  <div class="note">
+    The menu layouts and shortcuts in this manual are defaults for new settings.
+    Upgrades can retain your existing custom menus and shortcuts.
+  </div>
 
-  <h2>Options</h2>
+  <h2>Option</h2>
   <p>
-    <span class="menu-path">Settings &rsaquo; Options</span><br>
+    <span class="menu-path">Setting &rsaquo; Option</span><br>
     General application settings.
   </p>
   <p>Examples of configurable items:</p>
   <ul>
     <li>Startup folder</li>
     <li>Font and color settings (via the font selection dialog)</li>
-    <li>Minimum and maximum filename widths for non-icon list views</li>
+    <li>Minimum and maximum filename widths for Small Icon and Detail List</li>
     <li>Favorites list management &mdash; see: <a href="11_dialogs_en.html#dialog-path-list">Path List Dialog</a></li>
     <li>History entry limit</li>
   </ul>
@@ -83,18 +87,41 @@
     </tbody>
   </table>
 
-  <h3>Filename Width</h3>
+  <h3>File Name Width (List Views)</h3>
   <p>
-    On the <strong>Folder</strong> page, set minimum and maximum filename
-    widths in character units. The width of <code>M</code> in the active
-    display font is used as one unit. Set either value to <em>Disabled</em>
-    to remove that limit. These settings apply to small-icon and detail list
-    views; large and huge icon views are unchanged.
+    On the <strong>Folder</strong> page, set minimum and maximum filename widths from 0 to 200
+    in character units. One unit is the width of <code>M</code> in the active display font.
+    Both values default to 0 (<em>Disabled</em>), which leaves the corresponding limit unset.
+    When a maximum is set, filenames that do not fit are shortened with an ellipsis at the end.
+    This applies to Small Icon and Detail List, not to Large Icon or Huge Icon.
+  </p>
+
+  <h3>Remote Locations (WSL / Network Share / OneDrive)</h3>
+  <p>
+    On Windows, the <strong>Folder</strong> page lets you choose a mode separately for WSL,
+    network shares (Samba), and OneDrive:
+  </p>
+  <ul>
+    <li><em>Icons only (no per-file icon lookups)</em> (default): skips per-file icon lookups but keeps thumbnails and previews.</li>
+    <li><em>Icons and previews (no automatic previews)</em>: also suppresses automatic thumbnails and previews.</li>
+    <li><em>Normal (existing behavior)</em>: uses normal icon and preview handling.</li>
+  </ul>
+
+  <h3>Command</h3>
+  <p>
+    On the <strong>Command</strong> page, <em>Run Command Defaults</em> sets the initial choices in
+    the <a href="11_dialogs_en.html#dialog-run-command">Run Command dialog</a>. The defaults are
+    <em>shell</em> on and <em>output</em> set to <code>none</code>.
+    The <em>Shell</em> section lets you change the shell program and its argument.
+  </p>
+  <p>
+    <em>Auto reconstruct user menu</em> is on by default and displays registered command names in the
+    <strong>User</strong> menu. Turning it off disables those generated entries without deleting the saved commands.
   </p>
 
   <h2>Key Settings</h2>
   <p>
-    <span class="menu-path">Settings &rsaquo; Key Settings</span><br>
+    <span class="menu-path">Setting &rsaquo; Key</span><br>
     Customize the keyboard shortcuts assigned to commands.
   </p>
   <ul>
@@ -108,7 +135,7 @@
 
   <h2>Menu Settings</h2>
   <p>
-    <span class="menu-path">Settings &rsaquo; Menu Settings</span><br>
+    <span class="menu-path">Setting &rsaquo; Menu</span><br>
     Customize the command layout in the menu bar and context menus.
   </p>
   <ul>

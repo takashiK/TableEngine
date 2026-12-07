@@ -129,7 +129,7 @@
   </div>
 
   <h2>Screen Layout</h2>
-  <p>The TableEngine main window consists of the following areas.</p>
+  <p>The TableEngine main window consists of the following areas. The diagram shows a Windows example.</p>
 
   <!-- Window Diagram -->
   <div class="window-diagram">
@@ -205,8 +205,16 @@
 
   <h3>Drive Bar</h3>
   <p>
-    Displays available drives (C:, D:, etc.) as buttons.
-    Clicking a drive button navigates to its root folder.
+    On Windows, the bar shows available drives (C:, D:, etc.).
+    On Ubuntu, <strong>A:</strong> opens the filesystem root (<code>/</code>), and <strong>B:</strong> opens your home folder.
+    Labels from <strong>C:</strong> onward represent mounted removable volumes such as USB or Thunderbolt storage;
+    they are TableEngine labels, not drive letters. The bar updates as volumes are mounted or unmounted,
+    but does not mount or eject them.
+  </p>
+  <p>
+    A drive button opens its root or mount point by default. If the current tab has history for that location,
+    the button returns to the last folder visited there. Right-click a drive button and choose
+    <strong>Properties</strong> to open Windows shell properties or, on Ubuntu, TableEngine's own properties dialog.
     Alongside the drive buttons, “quick access” buttons that jump directly to registered folders are also shown.
     Toggle with <span class="menu-path">Window &rsaquo; Show Drive Bar</span>.
   </p>
@@ -252,7 +260,7 @@
       <tr><th>Action</th><th>Result</th></tr>
     </thead>
     <tbody>
-      <tr><td>Single click</td><td>Select a file</td></tr>
+      <tr><td>Single click</td><td>Select an item; in TableEngine style, clicking an already selected item keeps the selection</td></tr>
       <tr><td>Double click</td><td>Open a file / navigate into a folder</td></tr>
       <tr><td><kbd>Ctrl</kbd> + click</td><td>Toggle selection (add or remove)</td></tr>
       <tr><td><kbd>Shift</kbd> + click</td><td>Range selection</td></tr>
@@ -260,6 +268,7 @@
       <tr><td>Drag</td><td>Move or copy files</td></tr>
     </tbody>
   </table>
+  <p>For selection styles and platform differences in context menus, see <a href="05_edit_en.html">Chapter 5: Selection &amp; Editing</a>.</p>
 
   <div class="page-nav">
     <a href="02_install_en.html">&larr; Chapter 2: Installation &amp; Launch</a>

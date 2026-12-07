@@ -47,44 +47,46 @@
     <h1>第2章 インストールと起動</h1>
   </div>
 
-  <h2>インストール手順</h2>
-  <p>TableEngine にはインストーラーはありません。配布パッケージ（ZIP ファイル）を展開するだけでインストール完了です。</p>
+  <h2>Windows 10 / 11 (x64)</h2>
+  <p>Windows 版はインストーラー不要です。</p>
   <ol>
-    <li>配布パッケージ（例: <code>TableEngine-0.1.0-win64.zip</code>）をダウンロードします。</li>
+    <li>公式の <a href="https://github.com/takashiK/TableEngine/releases">Releases</a> ページから <code>TableEngine-&lt;version&gt;-win64.zip</code> をダウンロードします。</li>
+    <li>公式 Releases からダウンロードした信頼できる ZIP に限り、展開する前に ZIP を右クリックして <strong>プロパティ</strong> の <strong>全般</strong> タブを開きます。<strong>セキュリティ</strong> 欄に <strong>許可する</strong> が表示されている場合はチェックを入れ、<strong>適用</strong>、<strong>OK</strong> の順にクリックします。表示されていなければ、この手順は不要です。</li>
     <li>ZIP ファイルを任意のフォルダ（例: <code>C:\TableEngine</code>）に展開します。</li>
-    <li>展開後、フォルダ内の <code>TableEngine.exe</code> を実行するとアプリが起動します。</li>
+    <li>展開先フォルダの <code>TableEngine.exe</code> をダブルクリックするか、そのフォルダでコマンドラインから実行します。</li>
   </ol>
 
-  <h2>アンインストール</h2>
   <p>
-    TableEngine はレジストリを使用しません。
-    設定ファイルはユーザーのアプリデータフォルダに保存されます。<br>
-    完全に削除するには、インストールフォルダと以下の設定フォルダを削除してください。
+    設定は展開先フォルダ内の <code>TableWare\TableEngine.ini</code> に保存されます。
+    アンインストールするには TableEngine を終了し、展開先フォルダを削除します。設定を残す場合は INI ファイルを先にバックアップしてください。
   </p>
-  <pre>%APPDATA%\TableEngine\</pre>
-
-  <h2>起動</h2>
-  <p>
-    <code>TableEngine.exe</code> をダブルクリックするか、コマンドラインから実行します。
-  </p>
-  <pre>TableEngine.exe</pre>
 
   <div class="tip">
     スタートメニューやタスクバーにピン留めして使うと便利です。
   </div>
 
-  <h2>ビルド方法（開発者向け）</h2>
-  <p>ソースコードからビルドするには以下の手順を実行してください。</p>
+  <h2>Ubuntu 26.04 (amd64)</h2>
+  <p>公式の <a href="https://github.com/takashiK/TableEngine/releases">Releases</a> ページから <code>tableengine-&lt;version&gt;-linux-amd64.deb</code> をダウンロードします。ダウンロード先のフォルダで、<code>VERSION</code> をファイル名のバージョンに置き換えて次のコマンドを実行します。</p>
+  <pre>sudo apt install ./tableengine-VERSION-linux-amd64.deb</pre>
+  <p>アプリケーションランチャーから TableEngine を開くか、端末で <code>TableEngine</code> を実行します。</p>
+  <p>パッケージを削除するには次のコマンドを実行します。</p>
+  <pre>sudo apt remove tableengine</pre>
+  <p>
+    パッケージを削除しても設定やデータは残ります。XDG の既定では、設定は
+    <code>~/.config/TableWare/TableEngine.ini</code>、データは <code>~/.local/share/TableWare/TableEngine/</code> に保存されます。
+    <code>XDG_CONFIG_HOME</code> や <code>XDG_DATA_HOME</code> を設定している場合は保存先が異なります。
+  </p>
 
-  <h3>前提条件</h3>
+  <h2>ビルド方法（開発者向け）</h2>
+  <p>以下の手順で使用するバージョン 8 の CMake プリセットには、CMake 3.28 以降が必要です。</p>
+
+  <h3>Windows</h3>
   <ul>
     <li>Qt 6.11 以降（MSVC 2022 64-bit キット。Ninja もここに含まれる）</li>
-    <li>CMake 3.19 以降</li>
     <li>Microsoft Visual C++ 2022</li>
     <li>Git（サブモジュールの取得に必要）</li>
   </ul>
 
-  <h3>ビルド手順</h3>
   <p>1. リポジトリのクローンとサブモジュールの初期化:</p>
   <pre>git clone &lt;repo-url&gt; TableEngine
 cd TableEngine
@@ -99,6 +101,12 @@ cmake --build out/build/Qt-MSVC2022-amd64-Ninja --config Release</pre>
 
   <p>4. 配布パッケージの作成:</p>
   <pre>.\scripts\package-release.ps1</pre>
+
+  <h3>Ubuntu 26.04</h3>
+  <p>vcpkg は使わず、システムの Qt 6.10 と GCC を使用します。apt でインストールする依存パッケージは <a href="https://github.com/takashiK/TableEngine#dependencies">README</a> を参照してください。上記と同様にクローンとサブモジュールの初期化を行ってから、次のコマンドを実行します。</p>
+  <pre>cmake --preset Ubuntu-GCC-Ninja-release
+cmake --build --preset Ubuntu-GCC-Ninja-release
+cpack --preset ubuntu-deb</pre>
 
   <div class="page-nav">
     <a href="01_overview_ja.html">&larr; 第1章 概要</a>
