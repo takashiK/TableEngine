@@ -58,7 +58,7 @@
   <p>
     <span class="menu-path">Edit &rsaquo; Cut</span> &nbsp; <kbd>Ctrl</kbd>+<kbd>X</kbd><br>
     Cuts the selected files/folders to the clipboard.
-    They are removed from the original location when Paste is executed.
+    A successful paste moves them from the original location.
   </p>
 
   <h3>Copy</h3>
@@ -71,7 +71,9 @@
   <p>
     <span class="menu-path">Edit &rsaquo; Paste</span> &nbsp; <kbd>Ctrl</kbd>+<kbd>V</kbd><br>
     Pastes files/folders from the clipboard into the current folder.
-    The clipboard is shared with Windows Explorer.
+    On Windows, TableEngine uses Windows Explorer's clipboard format for copy and cut.
+    On Ubuntu, it supports the formats used by GNOME Files (Nautilus) and Dolphin.
+    Paste accepts only local file URLs; text paths and remote URLs are not pasted as files.
   </p>
 
   <h2>Selection Operations</h2>
@@ -110,7 +112,7 @@
 
   <h2>Selection Style</h2>
   <p>
-    TableEngine supports two selection styles, switchable from
+    TableEngine style is the default on Windows and Ubuntu. Switch between the two styles from
     <span class="menu-path">Edit &rsaquo; Selection Style</span>.
   </p>
 
@@ -129,6 +131,9 @@
     A unique selection style inspired by FD / Takuchu☆.
   </p>
   <ul>
+    <li>Click an unselected item to select it alone; clicking an already selected item keeps the selection</li>
+    <li><kbd>Ctrl</kbd>+click to toggle an item without moving the range anchor</li>
+    <li><kbd>Shift</kbd>+click to replace the selection with the range from the anchor; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+click to add that range to the selection</li>
     <li>Press <kbd>Space</kbd> to toggle selection on the cursor item and advance the cursor</li>
     <li>Designed for efficient multi-file selection using only the keyboard</li>
   </ul>
@@ -137,6 +142,13 @@
     The TableEngine style is more efficient when selecting a large number of files
     using only the keyboard.
   </div>
+
+  <h2>Context Menu</h2>
+  <p>
+    When browsing a filesystem folder, right-click an item in the file list to open the Windows shell context menu on Windows,
+    or TableEngine's customizable context menu on Ubuntu.
+    Right-clicking an empty area opens TableEngine's context menu on either platform.
+  </p>
 
   <div class="page-nav">
     <a href="04_file_en.html">&larr; Chapter 4: File Operations</a>

@@ -49,15 +49,18 @@
 
   <p>
     TableEngine includes built-in viewers for inspecting file contents.
-    These are accessible from the <span class="menu-path">Tools</span> menu.
+    These are accessible from the <span class="menu-path">Tool</span> menu.
+  </p>
+
+  <h2>View File</h2>
+  <p>
+    <span class="menu-path">Tool &rsaquo; View File</span> &nbsp; <kbd>V</kbd><br>
+    Opens text and images in their respective viewers, and archives in an archive folder view.
+    For unsupported binary files, TableEngine asks before opening the hex viewer.
   </p>
 
   <h2>Text Viewer</h2>
-  <p>
-    <span class="menu-path">Tools &rsaquo; View File</span> &nbsp; <kbd>V</kbd><br>
-    Opens the selected file in the built-in text viewer.
-    Supports text files, HTML, Markdown, and other markup formats.
-  </p>
+  <p>Supports text files, HTML, Markdown, and other markup formats.</p>
   <ul>
     <li>Syntax highlighting for source code files</li>
     <li>Automatic character encoding detection</li>
@@ -65,27 +68,33 @@
     <li>Rendered display for Markdown and other markup formats</li>
   </ul>
 
-  <div class="tip">
-    Select a file in the list and press <kbd>V</kbd> (or use
-    <span class="menu-path">Tools &rsaquo; View File</span>) to open it quickly.
-  </div>
+  <h2>Image Viewer</h2>
+  <p>
+    The image list starts out hidden. Toggle it with <span class="menu-path">View &rsaquo; Show Image List</span>;
+    thumbnails for the list are loaded only while it is shown.
+  </p>
+  <ul>
+    <li>Next Image and Previous Image navigate between images in the same folder, even when the list is hidden.</li>
+    <li>Rotate Right and Rotate Left rotate the displayed image.</li>
+    <li>The viewer remembers its window size for the next time it opens.</li>
+  </ul>
 
   <h2>Binary Viewer</h2>
   <p>
-    <span class="menu-path">Tools &rsaquo; View Binary</span> &nbsp; <kbd>B</kbd><br>
+    <span class="menu-path">Tool &rsaquo; View Binary</span> &nbsp; <kbd>B</kbd><br>
     Opens the selected file in a hex dump viewer.
     Use this for binary files or files that cannot be displayed correctly in the text viewer.
   </p>
   <ul>
     <li>Side-by-side hexadecimal and ASCII display</li>
-    <li>Offset (address) column</li>
+    <li>File name in the window title and the current hexadecimal offset in the <em>Address</em> display</li>
     <li>Search (text / binary / number)</li>
     <li>Numeric decode pane (Int8–Int64 / endian switch)</li>
     <li>Jump to a specified offset</li>
   </ul>
 
   <div class="note">
-    Both viewers are read-only. File contents cannot be modified.
+    The text, image, and binary viewers are read-only. File contents cannot be modified.
   </div>
 
   <h2>Editing with External Editors</h2>
@@ -95,18 +104,19 @@
   </p>
   <h3>Edit File</h3>
   <p>
-    <span class="menu-path">Tools &rsaquo; Edit File</span><br>
-    Opens the selected file in the registered external text editor.
+    <span class="menu-path">Tool &rsaquo; Edit File</span> &nbsp; <kbd>E</kbd><br>
+    Uses a registered user-defined tool matching the file extension first, then the configured editor
+    for the detected type (text or image). If neither is available, it asks whether to use the binary editor.
   </p>
   <h3>Edit Binary</h3>
   <p>
-    <span class="menu-path">Tools &rsaquo; Edit Binary</span><br>
+    <span class="menu-path">Tool &rsaquo; Edit Binary</span><br>
     Opens the selected file in the registered external binary editor.
   </p>
 
   <h2>Tool Setting</h2>
   <p>
-    <span class="menu-path">Tools &rsaquo; Tool Setting</span><br>
+    <span class="menu-path">Tool &rsaquo; Tool Setting</span><br>
     Registers the text / image / binary edit commands and the list of user-defined tools.
   </p>
   <div class="note">
@@ -118,11 +128,14 @@
     Register frequently used external commands as “user commands” and run them against the selected items in the file list.
     Up to 31 commands can be registered.
   </p>
-  <h3>Register User Commands</h3>
+  <h3>Regist User Commands</h3>
   <p>
-    <span class="menu-path">User &rsaquo; Register User Commands</span><br>
+    <span class="menu-path">User &rsaquo; Regist User Commands</span><br>
     Registers and edits commands. Command strings can use placeholders that represent the selected file paths
     (<code>%F</code> / <code>%f</code> / <code>%M</code> / <code>%m</code> / <code>%P</code>).
+    Saved command names appear in the <strong>User</strong> menu by default. To suppress these generated entries,
+    turn off <em>Auto reconstruct user menu</em> on the <strong>Command</strong> page of
+    <span class="menu-path">Setting &rsaquo; Option</span>.
   </p>
   <div class="note">
     &rarr; Dialog details: <a href="11_dialogs_en.html#dialog-user-commands">User Commands Dialog</a>

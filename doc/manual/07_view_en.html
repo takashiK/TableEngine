@@ -193,6 +193,12 @@
     Settings work as toggles (ON/OFF).
   </p>
 
+  <h2>Refresh</h2>
+  <p>
+    <span class="menu-path">View &rsaquo; Refresh</span> &nbsp; <kbd>F5</kbd><br>
+    Reloads the current folder in a normal folder view only. It does not refresh search results or archive views.
+  </p>
+
   <h2>Column Visibility</h2>
 
   <h3>Show File Size</h3>
@@ -230,7 +236,7 @@
   <p>
     <span class="menu-path">View &rsaquo; Filter</span><br>
     Narrows the file list display by file name pattern.
-    Folders are not affected (unless the "Files Only" option is used).
+    Folders remain visible.
   </p>
   <table>
     <thead>
@@ -238,7 +244,7 @@
     </thead>
     <tbody>
       <tr><td>Filter String</td><td>Wildcard or regex pattern to match file names</td></tr>
-      <tr><td>Files Only</td><td>Exclude folders from the results</td></tr>
+      <tr><td>File only</td><td>Always checked for this command; only files are filtered</td></tr>
       <tr><td>Case Sensitive</td><td>Distinguish upper and lower case when matching</td></tr>
       <tr><td>Regular Expression</td><td>Treat the input as a regular expression</td></tr>
     </tbody>
@@ -252,7 +258,7 @@
 
   <h2>Sort</h2>
   <p>
-    Select a sort criterion from the <span class="menu-path">View &rsaquo; Sort</span> submenu.
+    Select a sort criterion from the <span class="menu-path">View &rsaquo; Sort by</span> submenu.
   </p>
   <table>
     <thead>
@@ -275,7 +281,7 @@
 
   <h3>Sort Setting</h3>
   <p>
-    <span class="menu-path">View &rsaquo; Sort Setting</span><br>
+    Press <kbd>S</kbd> to open the Sort Setting dialog.<br>
     Configure the sort criterion (name / size / extension / modified date) and the direction
     (ascending / descending) together in a single dialog.
   </p>
@@ -290,30 +296,31 @@
     </thead>
     <tbody>
       <tr>
-        <td>Small Icons</td>
-        <td>16&times;16 px (default)</td>
+        <td>Small Icon</td>
+        <td>Depends on the current UI style</td>
         <td>Small icons in a multi-column list</td>
       </tr>
       <tr>
-        <td>Large Icons</td>
+        <td>Large Icon</td>
         <td>64&times;64 px</td>
         <td>Large icons in a grid layout</td>
       </tr>
       <tr>
-        <td>Huge Icons</td>
+        <td>Huge Icon</td>
         <td>192&times;192 px</td>
         <td>Huge icons in a grid layout.<br>
-            Image files are displayed as thumbnails.</td>
+            Image files are displayed as thumbnails where automatic previews are enabled.</td>
       </tr>
       <tr>
         <td>Detail List</td>
-        <td>16&times;16 px (default)</td>
+        <td>Depends on the current UI style</td>
         <td>Single-column list showing name, size, and modified date</td>
       </tr>
     </tbody>
   </table>
 
   <h3>Layout Preview</h3>
+  <p>In these examples, the UI style uses 16&times;16 px icons for Small Icon and Detail List.</p>
   <p>The illustrations below reflect the rendering behavior of <code>TeFileItemDelegate</code> for each layout.</p>
 
   <div class="viewmode-grid">
