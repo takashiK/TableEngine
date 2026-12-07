@@ -62,7 +62,7 @@
   <h2>ファイルを開く</h2>
   <p>
     <span class="menu-path">ファイル &rsaquo; 開く</span><br>
-    選択中のファイルを、Windows のシェル（関連付けられたアプリケーション）で開きます。
+    選択中のファイルを、そのファイルの種類に関連付けられた既定のアプリケーションで開きます。
   </p>
   <div class="tip">
     ファイルをダブルクリックしても同じ動作をします。
@@ -80,29 +80,33 @@
     <li><kbd>↑</kbd> キーで履歴、<kbd>↓</kbd> キーでお気に入りを表示します。</li>
   </ul>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-path-input">パス入力ダイアログ</a>、<a href="11_dialogs.html#dialog-folder-select">フォルダ選択ダイアログ</a>
+    コピー先のパスが存在しなければ、新規フォルダを作成できます。コピー対象が1件だけで、指定したパスの親フォルダが存在する場合は、パスの末尾をコピー後の名前として使うこともできます。
+  </div>
+  <div class="note">
+    &rarr; ダイアログの詳細: <a href="11_dialogs_ja.html#dialog-path-input">パス入力ダイアログ</a>、<a href="11_dialogs_ja.html#dialog-folder-select">フォルダ選択ダイアログ</a>
   </div>
 
   <h2>移動先に移動</h2>
   <p>
     <span class="menu-path">ファイル &rsaquo; 移動先に移動</span><br>
     選択中のファイル・フォルダを、指定したフォルダに移動します。
-    操作方法はコピーと同様です。
+    パスの入力方法はコピーと同じです。移動先のパスが存在しない場合はフォルダを作成できますが、名前を変更して移動する選択肢はありません。
   </p>
-  <div class="warning">
-    移動先が存在しない場合、新規フォルダを作成するか、ファイル名を変更してコピーするかを選択するダイアログが表示されます。
+  <div class="note">
+    Ubuntu では、時間のかかるコピーや移動で進捗ダイアログが表示され、キャンセルできます。
+    名前が競合しても既存の項目を上書きしたり、フォルダを統合したりしません。
   </div>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-path-input">パス入力ダイアログ</a>、<a href="11_dialogs.html#dialog-folder-select">フォルダ選択ダイアログ</a>
+    &rarr; ダイアログの詳細: <a href="11_dialogs_ja.html#dialog-path-input">パス入力ダイアログ</a>、<a href="11_dialogs_ja.html#dialog-folder-select">フォルダ選択ダイアログ</a>
   </div>
 
   <h2>削除</h2>
   <p>
     <span class="menu-path">ファイル &rsaquo; 削除</span><br>
-    選択中のファイル・フォルダを削除します。確認ダイアログが表示されます。
+    選択中のファイル・フォルダを削除します。削除前の確認は既定で有効です。<a href="10_settings_ja.html">設定 &rsaquo; オプション</a> で無効にできます。
   </p>
   <div class="warning">
-    削除したファイルはごみ箱には入りません。操作前に十分ご確認ください。
+    Windows では削除を Windows シェルに任せます。Ubuntu では項目をごみ箱に移動します。ごみ箱に移動できない場合でも、完全削除は行いません。
   </div>
 
   <h2>名前の変更</h2>
@@ -117,7 +121,7 @@
     選択中の複数ファイルを、連番付きの名前に一括変更します。
   </p>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-rename-multi">一括リネームダイアログ</a>
+    &rarr; ダイアログの詳細: <a href="11_dialogs_ja.html#dialog-rename-multi">一括リネームダイアログ</a>
   </div>
   <table>
     <thead>
@@ -139,7 +143,7 @@
     1つのファイルを指定したサイズで複数のファイルに分割します。
   </p>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-divide">ファイル分割ダイアログ</a>
+    &rarr; ダイアログの詳細: <a href="11_dialogs_ja.html#dialog-divide">ファイル分割ダイアログ</a>
   </div>
   <table>
     <thead>
@@ -162,7 +166,7 @@
     <li>出力ファイル名を指定して結合します。</li>
   </ul>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-combine">ファイル結合ダイアログ</a>
+    &rarr; ダイアログの詳細: <a href="11_dialogs_ja.html#dialog-combine">ファイル結合ダイアログ</a>
   </div>
 
   <h2>圧縮</h2>
@@ -180,8 +184,8 @@
 
   <h2>プロパティ</h2>
   <p>
-    <span class="menu-path">ファイル &rsaquo; プロパティ</span><br>
-    選択中のファイルの詳細情報（サイズ・日時・属性・MIMEタイプなど）を表示します。
+    <span class="menu-path">ファイル &rsaquo; プロパティ</span> &nbsp; <kbd>F4</kbd><br>
+    選択中の項目のプロパティを表示します。Windows ではシェルのプロパティ、Ubuntu では TableEngine 独自のダイアログが開き、表示される情報も異なります。
   </p>
 
   <h2>コマンドを実行</h2>
@@ -190,14 +194,14 @@
     任意のコマンドラインを実行します。
   </p>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-run-command">コマンド実行ダイアログ</a>
+    &rarr; 詳細は <a href="11_dialogs_ja.html#dialog-run-command">コマンド実行ダイアログ</a> を参照してください。シェルとその引数は <a href="10_settings_ja.html">設定 &rsaquo; オプション</a> で変更できます。
   </div>
   <table>
     <thead>
       <tr><th>オプション</th><th>説明</th></tr>
     </thead>
     <tbody>
-      <tr><td>Shell で実行</td><td>シェル（cmd.exe）経由で実行します</td></tr>
+      <tr><td>Shell で実行</td><td>設定したシェルと引数で実行します。既定では <code>$SHELL</code> に値があればそのシェルを使い、なければ Windows では <code>cmd.exe /c</code>、Ubuntu では <code>/bin/sh -c</code> を使います。既定の引数は <code>cmd.exe</code> では <code>/c</code>、それ以外では <code>-c</code> です。</td></tr>
       <tr><td>出力を表示</td><td>コマンドの標準出力をウィンドウに表示します</td></tr>
     </tbody>
   </table>

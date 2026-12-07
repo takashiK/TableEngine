@@ -110,7 +110,7 @@
     <h3>Find Dialog</h3>
     <p>
       A dialog for searching files.
-      Opened via <span class="menu-path">Folder &rsaquo; Search</span>.
+      Opened via <span class="menu-path">Folder &rsaquo; Find</span>.
     </p>
     <img src="image/dialog_find.png" alt="Find Dialog" class="dialog-img">
     <table>
@@ -142,7 +142,7 @@
       <thead><tr><th>Item</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td>Filter</td><td>Enter a file name pattern to filter by</td></tr>
-        <tr><td>Files Only</td><td>Exclude folders; show files only</td></tr>
+        <tr><td>File only</td><td>Always checked for this command. Only files are filtered; folders remain visible</td></tr>
         <tr><td>Case Sensitive</td><td>Distinguish upper and lower case when filtering</td></tr>
         <tr><td>Regular Expression</td><td>Treat the input as a regular expression</td></tr>
       </tbody>
@@ -217,15 +217,21 @@
       A dialog for executing an arbitrary command line.
       Opened via <span class="menu-path">File &rsaquo; Run Command</span>.
     </p>
-    <img src="image/dialog_run_command.png" alt="Run Command Dialog" class="dialog-img">
     <table>
       <thead><tr><th>Item</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td>Command Input Field</td><td>The command line string to execute</td></tr>
-        <tr><td>Shell</td><td>When checked, runs via <code>cmd.exe /c</code></td></tr>
-        <tr><td>Show Output</td><td>When checked, displays the command's standard output in a window</td></tr>
+        <tr><td>shell</td><td>When checked, runs through the configured shell; otherwise runs directly</td></tr>
+        <tr><td>output: <code>none</code></td><td>Does not display command output</td></tr>
+        <tr><td>output: <code>stdout</code></td><td>Shows standard output in a read-only window after the command exits</td></tr>
+        <tr><td>output: <code>terminal</code></td><td>Runs the command in a separate terminal window</td></tr>
       </tbody>
     </table>
+    <p>
+      The <strong>Command</strong> page in <span class="menu-path">Setting &rsaquo; Option</span> sets the defaults
+      (shell on, output <code>none</code>). The default shell comes from <code>$SHELL</code> if set;
+      otherwise it is <code>cmd.exe /c</code> on Windows or <code>/bin/sh -c</code> on Ubuntu.
+    </p>
   </div>
 
   <!-- Path List Dialog -->
@@ -264,7 +270,7 @@
   <!-- Sort Setting Dialog -->
   <div class="dialog-section" id="dialog-sort-setting">
     <h3>Sort Setting Dialog</h3>
-    <p>A dialog for configuring the sort criterion and direction of the file list together.</p>
+    <p>Press <kbd>S</kbd> to open this dialog and configure the sort criterion and direction of the file list together.</p>
     <table>
       <thead><tr><th>Item</th><th>Description</th></tr></thead>
       <tbody>
@@ -295,7 +301,12 @@
     <h3>User Commands Dialog</h3>
     <p>
       A dialog for registering and editing frequently used external commands. Up to 31 commands can be registered.
+      Open it via <span class="menu-path">User &rsaquo; Regist User Commands</span>.
       Command strings can use the placeholders <code>%F</code> / <code>%f</code> / <code>%M</code> / <code>%m</code> / <code>%P</code>.
+    </p>
+    <p>
+      The <em>Show output</em> checkbox displays the registered command's standard output after it exits.
+      It is not the output selector in the Run Command dialog.
     </p>
   </div>
 

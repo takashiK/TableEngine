@@ -55,12 +55,12 @@
 
   <p>
     Default keyboard shortcut reference for TableEngine.
-    Shortcuts can be customized via <span class="menu-path">Settings &rsaquo; Key Settings</span>.
+    Shortcuts can be customized via <span class="menu-path">Setting &rsaquo; Key</span>.
   </p>
 
   <div class="note">
-    The shortcuts below are the defaults (defined in <code>TeKeySetting::storeDefaultSettings</code>).
-    They may differ if you have customized your key settings.
+    The shortcuts below apply to new settings. Upgrades can retain existing custom shortcuts and menus,
+    so your assignments may differ from the defaults.
   </div>
 
   <h2>File Operations (No Modifier)</h2>
@@ -115,7 +115,7 @@
     <tbody>
       <tr><td><kbd>Backspace</kbd></td><td>Go to Parent Folder</td><td>Move up to the parent folder</td></tr>
       <tr><td><kbd>G</kbd></td><td>Go to Folder</td><td>Open the path input dialog</td></tr>
-      <tr><td><kbd>F</kbd></td><td>Search</td><td>Open the search dialog</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Find</td><td>Open the Find dialog</td></tr>
     </tbody>
   </table>
 
@@ -126,10 +126,10 @@
     </thead>
     <tbody>
       <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New Folder</td><td>Create a new folder in the current location</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Home</kbd></td><td>Go to Root Folder</td><td>Navigate to the drive root (e.g., C:\)</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Home</kbd></td><td>Go to Root</td><td>Navigate to the current tab's root folder</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Previous Folder</td><td>Go back to the previous folder in history</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Next Folder</td><td>Go forward to the next folder in history</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search</td><td>Open the search dialog</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Find</td><td>Open the Find dialog</td></tr>
     </tbody>
   </table>
 
@@ -142,6 +142,7 @@
       <tr><td><kbd>H</kbd></td><td>Show Hidden Files</td><td>Toggle hidden file visibility</td></tr>
       <tr><td><kbd>Y</kbd></td><td>Filter</td><td>Filter files by name</td></tr>
       <tr><td><kbd>S</kbd></td><td>Sort Setting</td><td>Open the sort setting dialog</td></tr>
+      <tr><td><kbd>F5</kbd></td><td>Refresh</td><td>Reload the current folder in a normal folder view only</td></tr>
     </tbody>
   </table>
 
@@ -162,9 +163,9 @@
       <tr><th>Key</th><th>Command</th><th>Description</th></tr>
     </thead>
     <tbody>
-      <tr><td><kbd>V</kbd></td><td>View File</td><td>Open the selected file in the text viewer</td></tr>
+      <tr><td><kbd>V</kbd></td><td>View File</td><td>Open text, images, or archives in the matching view; ask before opening a binary file in the hex viewer</td></tr>
       <tr><td><kbd>B</kbd></td><td>View Binary</td><td>Open the selected file in the binary viewer</td></tr>
-      <tr><td><kbd>E</kbd></td><td>Edit File</td><td>Open the selected file in the registered external text editor</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Edit File</td><td>Use the matching extension tool first, then the editor for the file type</td></tr>
     </tbody>
   </table>
 
@@ -184,9 +185,9 @@
       <tr><th>Key</th><th>Command</th><th>Description</th></tr>
     </thead>
     <tbody>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>New Tab</td><td>Open a new tab</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>New Tab</td><td>Open a tab on the same side with the current folder as its root</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Close Tab</td><td>Close the current tab</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Move Tab to New Window</td><td>Detach the current tab into a new window</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Move Tab</td><td>Move the current tab to the opposite folder pane</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>Next Tab</td><td>Switch to the next tab</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Previous Tab</td><td>Switch to the previous tab</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Detail Panel</td><td>Toggle the detail information panel</td></tr>
@@ -203,7 +204,9 @@
       <tr><td><kbd>J</kbd></td><td>Cursor Down</td><td>Move cursor down</td></tr>
       <tr><td><kbd>K</kbd></td><td>Cursor Up</td><td>Move cursor up</td></tr>
       <tr><td><kbd>L</kbd></td><td>Navigate DriveBar</td><td>Move focus to the drive bar</td></tr>
-      <tr><td><kbd>O</kbd></td><td>Open Item's Folder</td><td>Open the parent folder of the selected item</td></tr>
+      <tr><td><kbd>O</kbd></td><td>Open Item's Folder</td><td>Open the item's parent folder in the left folder pane unless it is already the current folder</td></tr>
+      <tr><td><kbd>Home</kbd></td><td>Go to First Item</td><td>Move to the first item in the list</td></tr>
+      <tr><td><kbd>End</kbd></td><td>Go to Last Item</td><td>Move to the last item in the list</td></tr>
       <tr><td><kbd>Tab</kbd></td><td>Toggle Folder Left/Right</td><td>Toggle focus between left and right folder pane</td></tr>
     </tbody>
   </table>
@@ -219,7 +222,7 @@
   </table>
 
   <div class="tip">
-    Shortcuts can be freely customized from <span class="menu-path">Settings &rsaquo; Key Settings</span>.
+    Shortcuts can be customized via <span class="menu-path">Setting &rsaquo; Key</span>.
     Assign your most-used operations to convenient keys to maximize efficiency.
   </div>
 

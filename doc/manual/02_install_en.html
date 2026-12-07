@@ -47,44 +47,46 @@
     <h1>Chapter 2: Installation &amp; Launch</h1>
   </div>
 
-  <h2>Installation</h2>
-  <p>TableEngine has no installer. Simply extract the distribution package (ZIP file) to complete the installation.</p>
+  <h2>Windows 10 / 11 (x64)</h2>
+  <p>The Windows version does not require an installer.</p>
   <ol>
-    <li>Download the distribution package (e.g., <code>TableEngine-0.1.0-win64.zip</code>).</li>
+    <li>Download <code>TableEngine-&lt;version&gt;-win64.zip</code> from the official <a href="https://github.com/takashiK/TableEngine/releases">Releases</a> page.</li>
+    <li>Before extracting, and only if you trust the ZIP you downloaded from the official Releases page, right-click it and open <strong>Properties</strong> &rsaquo; <strong>General</strong>. Under <strong>Security</strong>, if <strong>Unblock</strong> is shown, check it and click <strong>Apply</strong>, then <strong>OK</strong>. If it is not shown, skip this step.</li>
     <li>Extract the ZIP file to a folder of your choice (e.g., <code>C:\TableEngine</code>).</li>
-    <li>Once extracted, run <code>TableEngine.exe</code> from that folder to launch the application.</li>
+    <li>Open the extracted folder and double-click <code>TableEngine.exe</code>, or run it from that folder on the command line.</li>
   </ol>
 
-  <h2>Uninstallation</h2>
   <p>
-    TableEngine does not use the Windows registry.
-    Settings are saved in the user's application data folder.<br>
-    To completely remove it, delete the installation folder and the settings folder below.
+    Settings are saved in <code>TableWare\TableEngine.ini</code> under the extracted folder.
+    To uninstall, close TableEngine and delete the extracted folder. Back up the INI file first if you want to keep your settings.
   </p>
-  <pre>%APPDATA%\TableEngine\</pre>
-
-  <h2>Launching</h2>
-  <p>
-    Double-click <code>TableEngine.exe</code>, or run it from the command line:
-  </p>
-  <pre>TableEngine.exe</pre>
 
   <div class="tip">
     Pin it to the Start menu or taskbar for quick access.
   </div>
 
-  <h2>Building from Source (Developers)</h2>
-  <p>To build from source, follow these steps.</p>
+  <h2>Ubuntu 26.04 (amd64)</h2>
+  <p>Download <code>tableengine-&lt;version&gt;-linux-amd64.deb</code> from the official <a href="https://github.com/takashiK/TableEngine/releases">Releases</a> page. In the download folder, run the following command, replacing <code>VERSION</code> with the version in the filename:</p>
+  <pre>sudo apt install ./tableengine-VERSION-linux-amd64.deb</pre>
+  <p>Open TableEngine from the application launcher or run <code>TableEngine</code> in a terminal.</p>
+  <p>To uninstall the package:</p>
+  <pre>sudo apt remove tableengine</pre>
+  <p>
+    Package removal leaves your settings and data intact. With the default XDG paths, settings are in
+    <code>~/.config/TableWare/TableEngine.ini</code> and data is in <code>~/.local/share/TableWare/TableEngine/</code>.
+    The locations can differ if you set <code>XDG_CONFIG_HOME</code> or <code>XDG_DATA_HOME</code>.
+  </p>
 
-  <h3>Prerequisites</h3>
+  <h2>Building from Source (Developers)</h2>
+  <p>The steps below use version 8 CMake presets, which require CMake 3.28 or later.</p>
+
+  <h3>Windows</h3>
   <ul>
     <li>Qt 6.11 or later (MSVC 2022 64-bit kit; includes Ninja)</li>
-    <li>CMake 3.19 or later</li>
     <li>Microsoft Visual C++ 2022</li>
     <li>Git (required to fetch submodules)</li>
   </ul>
 
-  <h3>Build Steps</h3>
   <p>1. Clone the repository and initialize submodules:</p>
   <pre>git clone &lt;repo-url&gt; TableEngine
 cd TableEngine
@@ -99,6 +101,12 @@ cmake --build out/build/Qt-MSVC2022-amd64-Ninja --config Release</pre>
 
   <p>4. Create the distribution package:</p>
   <pre>.\scripts\package-release.ps1</pre>
+
+  <h3>Ubuntu 26.04</h3>
+  <p>Use the system Qt 6.10 and GCC packages, not vcpkg. See the <a href="https://github.com/takashiK/TableEngine#dependencies">README</a> for the apt dependencies. After cloning and initializing the submodules as above, run:</p>
+  <pre>cmake --preset Ubuntu-GCC-Ninja-release
+cmake --build --preset Ubuntu-GCC-Ninja-release
+cpack --preset ubuntu-deb</pre>
 
   <div class="page-nav">
     <a href="01_overview_en.html">&larr; Chapter 1: Overview</a>

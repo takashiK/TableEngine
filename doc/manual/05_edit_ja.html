@@ -58,7 +58,7 @@
   <p>
     <span class="menu-path">編集 &rsaquo; 切り取り</span> &nbsp; <kbd>Ctrl</kbd>+<kbd>X</kbd><br>
     選択中のファイル・フォルダをクリップボードに切り取ります。
-    貼り付け（Paste）を実行すると元の場所から削除されます。
+    貼り付けに成功すると、元の場所から移動します。
   </p>
 
   <h3>コピー（Copy）</h3>
@@ -71,14 +71,15 @@
   <p>
     <span class="menu-path">編集 &rsaquo; 貼り付け</span> &nbsp; <kbd>Ctrl</kbd>+<kbd>V</kbd><br>
     クリップボードのファイル・フォルダを現在のフォルダに貼り付けます。
-    Windows エクスプローラーとクリップボードを共有しています。
+    Windows ではエクスプローラーのコピー・切り取り形式を、Ubuntu では GNOME Files（Nautilus）と Dolphin の形式をサポートします。
+    貼り付けの対象はローカルのファイル URL のみです。テキストとしてコピーしたパスやリモート URL はファイルとして貼り付けられません。
   </p>
 
   <h2>選択操作</h2>
 
   <h3>すべて選択</h3>
   <p>
-    <span class="menu-path">編集 &rsaquo; すべて選択</span> &nbsp; <kbd>Ctrl</kbd>+<kbd>A</kbd><br>
+    <span class="menu-path">編集 &rsaquo; すべて選択</span> &nbsp; <kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>A</kbd><br>
     現在のフォルダのすべてのファイル・フォルダを選択します。
   </p>
 
@@ -94,7 +95,7 @@
     ファイル名のパターンや条件を指定して、一致するファイルを選択します。
   </p>
   <div class="note">
-    &rarr; ダイアログの詳細: <a href="11_dialogs.html#dialog-filter">フィルタダイアログ</a>
+    &rarr; ダイアログの詳細: <a href="11_dialogs_ja.html#dialog-filter">フィルタダイアログ</a>
   </div>
   <table>
     <thead>
@@ -110,7 +111,7 @@
 
   <h2>選択スタイル</h2>
   <p>
-    TableEngine は 2 種類の選択スタイルをサポートしています。
+    Windows と Ubuntu のどちらでも、既定は TableEngine スタイルです。
     <span class="menu-path">編集 &rsaquo; 選択スタイル</span> から切り替えられます。
   </p>
 
@@ -129,6 +130,9 @@
     FD / 卓駆☆ のような独自の選択動作です。
   </p>
   <ul>
+    <li>未選択の項目をクリックするとその項目だけを選択し、選択済みの項目をクリックしても現在の選択状態を維持</li>
+    <li><kbd>Ctrl</kbd>+クリックで範囲選択の起点を変えずに項目の選択を追加・解除</li>
+    <li><kbd>Shift</kbd>+クリックで起点からの範囲を選択し直し、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+クリックでその範囲を既存の選択に追加</li>
     <li>スペースキーでカーソル位置のファイルを選択・解除してカーソルを次に移動</li>
     <li>複数ファイルの連続選択がキーボードのみで行いやすい設計</li>
   </ul>
@@ -136,6 +140,12 @@
   <div class="tip">
     大量のファイルをキーボードだけで選択する場合は TableEngine スタイルが効率的です。
   </div>
+
+  <h2>コンテキストメニュー</h2>
+  <p>
+    ファイルシステム上のフォルダを表示しているときに、ファイルリストの項目を右クリックすると、Windows では Windows シェルのコンテキストメニューが、Ubuntu ではカスタマイズ可能な TableEngine のコンテキストメニューが開きます。
+    空白部分を右クリックした場合は、どちらの環境でも TableEngine のメニューが開きます。
+  </p>
 
   <div class="page-nav">
     <a href="04_file_ja.html">&larr; 第4章 ファイル操作</a>

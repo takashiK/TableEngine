@@ -55,12 +55,12 @@
 
   <p>
     TableEngine のデフォルトのキーボードショートカット一覧です。
-    ショートカットは <span class="menu-path">設定 &rsaquo; キー設定</span> でカスタマイズできます。
+    ショートカットは <span class="menu-path">設定 &rsaquo; ショートカットキー設定</span> でカスタマイズできます。
   </p>
 
   <div class="note">
-    以下のショートカットはデフォルト設定です（<code>TeKeySetting::storeDefaultSettings</code> で定義）。
-    カスタマイズにより変更されている場合があります。
+    以下のショートカットは新規設定時のデフォルトです。アップグレード後も既存のカスタムメニューや
+    ショートカットが残る場合があるため、実際の割り当ては異なることがあります。
   </div>
 
   <h2>ファイル操作（修飾キーなし）</h2>
@@ -126,7 +126,7 @@
     </thead>
     <tbody>
       <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>新規フォルダ</td><td>現在の場所に新しいフォルダを作成</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>Home</kbd></td><td>ルートフォルダに移動</td><td>ドライブのルート（例: C:\）へ移動</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Home</kbd></td><td>ルートフォルダへ移動</td><td>現在のタブのルートフォルダへ移動</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>前のフォルダ</td><td>履歴の前のフォルダに戻る</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>次のフォルダ</td><td>履歴の次のフォルダに進む</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>検索</td><td>検索ダイアログを開く</td></tr>
@@ -142,6 +142,7 @@
       <tr><td><kbd>H</kbd></td><td>隠しファイルを表示</td><td>隠しファイルの表示・非表示を切り替え</td></tr>
       <tr><td><kbd>Y</kbd></td><td>フィルタ</td><td>ファイル名でフィルタリング</td></tr>
       <tr><td><kbd>S</kbd></td><td>ソート設定</td><td>ソート設定ダイアログを開く</td></tr>
+      <tr><td><kbd>F5</kbd></td><td>更新</td><td>通常のフォルダ表示でのみ現在のフォルダを再読み込み</td></tr>
     </tbody>
   </table>
 
@@ -162,9 +163,9 @@
       <tr><th>キー</th><th>コマンド</th><th>説明</th></tr>
     </thead>
     <tbody>
-      <tr><td><kbd>V</kbd></td><td>ファイルを表示</td><td>内蔵テキストビューアで開く</td></tr>
+      <tr><td><kbd>V</kbd></td><td>ファイルを表示</td><td>テキスト・画像・アーカイブを種類に応じた表示で開き、バイナリは確認してからバイナリビューアで開く</td></tr>
       <tr><td><kbd>B</kbd></td><td>バイナリを表示</td><td>内蔵バイナリビューアで開く</td></tr>
-      <tr><td><kbd>E</kbd></td><td>ファイルを編集</td><td>登録した外部テキストエディタで開く</td></tr>
+      <tr><td><kbd>E</kbd></td><td>ファイルを編集</td><td>拡張子に一致する登録済みのツールを優先し、なければ種類に応じたエディタで開く</td></tr>
     </tbody>
   </table>
 
@@ -184,9 +185,9 @@
       <tr><th>キー</th><th>コマンド</th><th>説明</th></tr>
     </thead>
     <tbody>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>新規タブ</td><td>新しいタブを開く</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>新規タブ</td><td>現在のフォルダをルートにして同じ側にタブを開く</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>タブを閉じる</td><td>現在のタブを閉じる</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>タブを別ウィンドウに移動</td><td>現在のタブを新しいウィンドウとして切り離す</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>タブを移動</td><td>現在のタブを反対側のフォルダペインに移動</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>次のタブ</td><td>次のタブに切り替える</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>前のタブ</td><td>前のタブに切り替える</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>詳細パネル</td><td>詳細情報パネルの表示・非表示を切り替え</td></tr>
@@ -203,7 +204,9 @@
       <tr><td><kbd>J</kbd></td><td>カーソル下</td><td>カーソルを下に移動</td></tr>
       <tr><td><kbd>K</kbd></td><td>カーソル上</td><td>カーソルを上に移動</td></tr>
       <tr><td><kbd>L</kbd></td><td>ドライブバーにフォーカス</td><td>ドライブバーにフォーカスを移動</td></tr>
-      <tr><td><kbd>O</kbd></td><td>アイテムのフォルダを開く</td><td>選択アイテムの親フォルダを開く</td></tr>
+      <tr><td><kbd>O</kbd></td><td>ファイルの場所を開く</td><td>項目の親フォルダが現在のフォルダと異なる場合、左側のフォルダペインで開く</td></tr>
+      <tr><td><kbd>Home</kbd></td><td>最初のアイテムに移動</td><td>リストの先頭の項目へ移動</td></tr>
+      <tr><td><kbd>End</kbd></td><td>最後のアイテムに移動</td><td>リストの末尾の項目へ移動</td></tr>
       <tr><td><kbd>Tab</kbd></td><td>左右フォルダ切り替え</td><td>左右のフォルダペイン間でフォーカスを切り替え</td></tr>
     </tbody>
   </table>
@@ -219,7 +222,7 @@
   </table>
 
   <div class="tip">
-    ショートカットは <span class="menu-path">設定 &rsaquo; キー設定</span> から自由にカスタマイズできます。
+    ショートカットは <span class="menu-path">設定 &rsaquo; ショートカットキー設定</span> でカスタマイズできます。
     よく使う操作に使いやすいキーを割り当てて、操作効率を高めましょう。
   </div>
 

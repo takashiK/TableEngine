@@ -142,7 +142,7 @@
       <thead><tr><th>項目</th><th>説明</th></tr></thead>
       <tbody>
         <tr><td>フィルタ</td><td>ファイル名のパターンを入力</td></tr>
-        <tr><td>ファイルのみ</td><td>フォルダを除外してファイルのみを表示</td></tr>
+        <tr><td>ファイルのみ</td><td>常にオンで変更できません。ファイルだけを絞り込み、フォルダはそのまま表示します</td></tr>
         <tr><td>大文字小文字を区別</td><td>大文字・小文字を区別してフィルタリング</td></tr>
         <tr><td>正規表現</td><td>正規表現として入力を解釈</td></tr>
       </tbody>
@@ -217,15 +217,22 @@
       任意のコマンドラインを実行するダイアログです。
       <span class="menu-path">ファイル &rsaquo; コマンドを実行</span> で表示されます。
     </p>
-    <img src="image/dialog_run_command.png" alt="コマンド実行ダイアログ" class="dialog-img">
     <table>
       <thead><tr><th>項目</th><th>説明</th></tr></thead>
       <tbody>
         <tr><td>コマンド入力欄</td><td>実行するコマンドライン文字列</td></tr>
-        <tr><td>Shell</td><td>チェック時は <code>cmd.exe /c</code> 経由で実行します</td></tr>
-        <tr><td>出力を表示</td><td>チェック時はコマンドの標準出力をウィンドウに表示します</td></tr>
+        <tr><td>shell</td><td>オンの場合は設定したシェルを経由し、オフの場合は直接実行します</td></tr>
+        <tr><td>output: <code>none</code></td><td>コマンドの出力を表示しません</td></tr>
+        <tr><td>output: <code>stdout</code></td><td>コマンド終了後に標準出力を読み取り専用のウィンドウに表示します</td></tr>
+        <tr><td>output: <code>terminal</code></td><td>別のターミナルウィンドウでコマンドを実行します</td></tr>
       </tbody>
     </table>
+    <p>
+      <span class="menu-path">設定 &rsaquo; オプション</span> の<strong>コマンド</strong>ページで初期値を設定します
+      （デフォルトはシェルがオン、出力は <code>none</code>）。
+      デフォルトでは <code>$SHELL</code> のシェルを使用し、未設定の場合は Windows では <code>cmd.exe /c</code>、
+      Ubuntu では <code>/bin/sh -c</code> を使用します。
+    </p>
   </div>
 
   <!-- パスリストダイアログ -->
@@ -264,7 +271,7 @@
   <!-- ソート設定ダイアログ -->
   <div class="dialog-section" id="dialog-sort-setting">
     <h3>ソート設定ダイアログ</h3>
-    <p>ファイルリストの並び替え基準と方向をまとめて設定するダイアログです。</p>
+    <p><kbd>S</kbd> キーで開き、ファイルリストの並び替え基準と方向をまとめて設定します。</p>
     <table>
       <thead><tr><th>項目</th><th>説明</th></tr></thead>
       <tbody>
@@ -295,7 +302,12 @@
     <h3>ユーザーコマンド登録ダイアログ</h3>
     <p>
       よく使う外部コマンドを登録・編集するダイアログです。最大 31 個まで登録できます。
+      <span class="menu-path">ユーザー &rsaquo; ユーザーコマンド登録</span> で開きます。
       コマンド文字列では <code>%F</code> / <code>%f</code> / <code>%M</code> / <code>%m</code> / <code>%P</code> のプレースホルダが使用できます。
+    </p>
+    <p>
+      「標準出力表示」をオンにすると、登録したコマンドの終了後に標準出力を表示します。
+      コマンド実行ダイアログの出力方式の選択欄とは異なります。
     </p>
   </div>
 

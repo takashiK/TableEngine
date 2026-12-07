@@ -62,7 +62,7 @@
   <h2>Open</h2>
   <p>
     <span class="menu-path">File &rsaquo; Open</span><br>
-    Opens the selected file with the associated Windows shell application.
+    Opens the selected file with the system's default application for that file type.
   </p>
   <div class="tip">
     Double-clicking a file performs the same action.
@@ -80,6 +80,10 @@
     <li>Press <kbd>&uarr;</kbd> to show history, <kbd>&darr;</kbd> to show favorites.</li>
   </ul>
   <div class="note">
+    If the destination path does not exist, you can create a new folder. When copying a single item and
+    the destination's parent folder already exists, you can instead use the last part of the path as the copy's new name.
+  </div>
+  <div class="note">
     &rarr; Dialog details: <a href="11_dialogs_en.html#dialog-path-input">Path Input Dialog</a>, <a href="11_dialogs_en.html#dialog-folder-select">Folder Select Dialog</a>
   </div>
 
@@ -87,11 +91,12 @@
   <p>
     <span class="menu-path">File &rsaquo; Move To</span> &nbsp; <kbd>M</kbd><br>
     Moves the selected files/folders to a specified destination folder.
-    The operation is the same as Copy To.
+    Use the same path input controls as for Copy To. If the destination path does not exist, you can create
+    a folder there; Move To does not offer a rename option.
   </p>
-  <div class="warning">
-    If the destination does not exist, you will be asked whether to create a new folder
-    or rename the file on copy.
+  <div class="note">
+    On Ubuntu, longer copy or move operations can show a progress dialog with a Cancel button.
+    If there is a name conflict, TableEngine does not overwrite existing items or merge folders.
   </div>
   <div class="note">
     &rarr; Dialog details: <a href="11_dialogs_en.html#dialog-path-input">Path Input Dialog</a>, <a href="11_dialogs_en.html#dialog-folder-select">Folder Select Dialog</a>
@@ -100,10 +105,12 @@
   <h2>Delete</h2>
   <p>
     <span class="menu-path">File &rsaquo; Delete</span> &nbsp; <kbd>D</kbd> / <kbd>Delete</kbd><br>
-    Deletes the selected files/folders. A confirmation dialog will appear.
+    Deletes the selected files/folders. Confirmation is enabled by default and can be turned off in
+    <a href="10_settings_en.html">Setting &rsaquo; Option</a>.
   </p>
   <div class="warning">
-    Deleted files are <strong>not</strong> sent to the Recycle Bin. Please verify before proceeding.
+    On Windows, deletion is handled by the Windows shell. On Ubuntu, items are sent to the Trash.
+    If an item cannot be moved to the Trash, TableEngine does not fall back to permanent deletion.
   </div>
 
   <h2>Rename</h2>
@@ -182,7 +189,8 @@
   <h2>Properties</h2>
   <p>
     <span class="menu-path">File &rsaquo; Properties</span> &nbsp; <kbd>F4</kbd><br>
-    Displays detailed information (size, date, attributes, MIME type, etc.) for the selected file.
+    Shows properties for the selection using the Windows shell on Windows or TableEngine's own
+    dialog on Ubuntu. The information shown depends on the platform.
   </p>
 
   <h2>Run Command</h2>
@@ -191,14 +199,15 @@
     Executes an arbitrary command line.
   </p>
   <div class="note">
-    &rarr; Dialog details: <a href="11_dialogs_en.html#dialog-run-command">Run Command Dialog</a>
+    &rarr; See the <a href="11_dialogs_en.html#dialog-run-command">Run Command Dialog</a> for details.
+    Configure the shell and its argument in <a href="10_settings_en.html">Setting &rsaquo; Option</a>.
   </div>
   <table>
     <thead>
       <tr><th>Option</th><th>Description</th></tr>
     </thead>
     <tbody>
-      <tr><td>Run via Shell</td><td>Executes through the shell (<code>cmd.exe</code>)</td></tr>
+      <tr><td>Run via Shell</td><td>Uses the configured shell and argument. By default, the shell comes from <code>$SHELL</code> if set and non-empty; otherwise Windows uses <code>cmd.exe /c</code> and Ubuntu uses <code>/bin/sh -c</code>. The default argument is <code>/c</code> for <code>cmd.exe</code> and <code>-c</code> for other shells.</td></tr>
       <tr><td>Show Output</td><td>Displays the command's standard output in a window</td></tr>
     </tbody>
   </table>
