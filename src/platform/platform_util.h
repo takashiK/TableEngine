@@ -26,6 +26,10 @@
 #include <QSize>
 #include <QApplication>
 
+#ifdef Q_OS_WIN
+#include "platform/TeFileOperationResult.h"
+#endif
+
 /**
  * @file platform_util.h
  * @brief Declaration of platform_util.
@@ -80,6 +84,15 @@ extern bool copyFile(const QString& fromFile, const QString& toFile, WId owner =
 extern bool moveFiles(const QStringList& files, const QString& path, WId owner = 0, TeFileOpProgress* progress = nullptr);
 
 extern bool deleteFiles(const QStringList& files, WId owner = 0, TeFileOpProgress* progress = nullptr);
+
+#ifdef Q_OS_WIN
+namespace TeWindowsFileOperations {
+	TeFileOperationResult copyFiles(const QStringList& files, const QString& path, WId owner);
+	TeFileOperationResult copyFile(const QString& fromFile, const QString& toFile, WId owner);
+	TeFileOperationResult moveFiles(const QStringList& files, const QString& path, WId owner);
+	TeFileOperationResult deleteFiles(const QStringList& files, WId owner);
+}
+#endif
 
 extern QPixmap getThumbnail(const QString& path, const QSize& size);
 extern QPixmap getFileIcon(const QString& path, const QSize& size);

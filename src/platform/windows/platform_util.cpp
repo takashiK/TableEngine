@@ -37,6 +37,7 @@
 #include <commctrl.h>
 #include <Shlobj.h>
 #include <Shlwapi.h>
+#include <ShErrors.h>
 #include <shellapi.h>
 #include <thumbcache.h>
 #include <GdiPlus.h>
@@ -354,12 +355,44 @@ void openFile(const QString& path)
 	}
 }
 
-bool copyFiles(const QStringList & files, const QString & path, WId owner, TeFileOpProgress* /*progress*/)
+namespace {
+	bool isFileOperationCancellation(HRESULT hr)
+	{
+		return hr == HRESULT_FROM_WIN32(ERROR_CANCELLED)
+			|| hr == COPYENGINE_E_USER_CANCELLED
+			|| hr == COPYENGINE_E_CANCELLED;
+	}
+
+	TeFileOperationResult finishFileOperation(IFileOperation* operation, HRESULT setupResult)
+	{
+		HRESULT hr = setupResult;
+		BOOL aborted = FALSE;
+		HRESULT abortedResult = S_OK;
+		if (SUCCEEDED(hr)) {
+			hr = operation->PerformOperations();
+			abortedResult = operation->GetAnyOperationsAborted(&aborted);
+		}
+		if (operation) {
+			operation->Release();
+		}
+
+		if (isFileOperationCancellation(hr)) {
+			return TeFileOperationResult::Cancelled;
+		}
+		// An aborted batch can also contain a concrete failure. Do not hide it.
+		if (FAILED(hr) || FAILED(abortedResult)) {
+			return TeFileOperationResult::Failed;
+		}
+		return aborted ? TeFileOperationResult::Cancelled : TeFileOperationResult::Succeeded;
+	}
+}
+
+TeFileOperationResult TeWindowsFileOperations::copyFiles(const QStringList& files, const QString& path, WId owner)
 {
 	// Windows shows its own native progress UI via IFileOperation, so the
 	// cross-thread TeFileOpProgress reporter (used by the Linux implementation) is unused here.
 	HRESULT hr = S_OK;
-	IFileOperation *pfo;
+	IFileOperation *pfo = nullptr;
 
 	//
 	// Create the IFileOperation interface 
@@ -397,24 +430,17 @@ bool copyFiles(const QStringList & files, const QString & path, WId owner, TeFil
 				if (NULL != psiTo) {
 					psiTo->Release();
 				}
-
-				if (SUCCEEDED(hr)) {
-					hr = pfo->PerformOperations();
-				}
 			}
-
 		}
-
-		pfo->Release();
 	}
 
-	return SUCCEEDED(hr);
+	return finishFileOperation(pfo, hr);
 }
 
-bool copyFile(const QString & fromFile, const QString & toFile, WId owner, TeFileOpProgress* /*progress*/)
+TeFileOperationResult TeWindowsFileOperations::copyFile(const QString& fromFile, const QString& toFile, WId owner)
 {
 	HRESULT hr = S_OK;
-	IFileOperation *pfo;
+	IFileOperation *pfo = nullptr;
 
 	// split file path and file name.
 	QFileInfo info(toFile);
@@ -425,7 +451,7 @@ bool copyFile(const QString & fromFile, const QString & toFile, WId owner, TeFil
 		hr = CoCreateInstance(CLSID_FileOperation, NULL, CLSCTX_ALL, IID_PPV_ARGS(&pfo));
 	}
 	else {
-		hr = ERROR_PATH_NOT_FOUND;
+		hr = HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND);
 	}
 
 	//
@@ -456,23 +482,16 @@ bool copyFile(const QString & fromFile, const QString & toFile, WId owner, TeFil
 				if (NULL != psiTo) {
 					psiTo->Release();
 				}
-
-				if (SUCCEEDED(hr)) {
-					hr = pfo->PerformOperations();
-				}
 			}
-
 		}
-
-		pfo->Release();
 	}
-	return SUCCEEDED(hr);
+	return finishFileOperation(pfo, hr);
 }
 
-bool moveFiles(const QStringList & files, const QString & path, WId owner, TeFileOpProgress* /*progress*/)
+TeFileOperationResult TeWindowsFileOperations::moveFiles(const QStringList& files, const QString& path, WId owner)
 {
 	HRESULT hr = S_OK;
-	IFileOperation *pfo;
+	IFileOperation *pfo = nullptr;
 
 	//
 	// Create the IFileOperation interface 
@@ -509,24 +528,17 @@ bool moveFiles(const QStringList & files, const QString & path, WId owner, TeFil
 				if (NULL != psiTo) {
 					psiTo->Release();
 				}
-
-				if (SUCCEEDED(hr)) {
-					hr = pfo->PerformOperations();
-				}
 			}
-
 		}
-
-		pfo->Release();
 	}
 
-	return SUCCEEDED(hr);
+	return finishFileOperation(pfo, hr);
 }
 
-bool deleteFiles(const QStringList & files, WId owner, TeFileOpProgress* /*progress*/)
+TeFileOperationResult TeWindowsFileOperations::deleteFiles(const QStringList& files, WId owner)
 {
 	HRESULT hr = S_OK;
-	IFileOperation *pfo;
+	IFileOperation *pfo = nullptr;
 
 	//
 	// Create the IFileOperation interface 
@@ -552,16 +564,30 @@ bool deleteFiles(const QStringList & files, WId owner, TeFileOpProgress* /*progr
 					break;
 				}
 			}
-
-			if (SUCCEEDED(hr)) {
-				hr = pfo->PerformOperations();
-			}
 		}
-
-		pfo->Release();
 	}
 
-	return SUCCEEDED(hr);
+	return finishFileOperation(pfo, hr);
+}
+
+bool copyFiles(const QStringList& files, const QString& path, WId owner, TeFileOpProgress* /*progress*/)
+{
+	return TeWindowsFileOperations::copyFiles(files, path, owner) == TeFileOperationResult::Succeeded;
+}
+
+bool copyFile(const QString& fromFile, const QString& toFile, WId owner, TeFileOpProgress* /*progress*/)
+{
+	return TeWindowsFileOperations::copyFile(fromFile, toFile, owner) == TeFileOperationResult::Succeeded;
+}
+
+bool moveFiles(const QStringList& files, const QString& path, WId owner, TeFileOpProgress* /*progress*/)
+{
+	return TeWindowsFileOperations::moveFiles(files, path, owner) == TeFileOperationResult::Succeeded;
+}
+
+bool deleteFiles(const QStringList& files, WId owner, TeFileOpProgress* /*progress*/)
+{
+	return TeWindowsFileOperations::deleteFiles(files, owner) == TeFileOperationResult::Succeeded;
 }
 
 

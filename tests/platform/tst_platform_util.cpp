@@ -545,7 +545,25 @@ TEST(tst_platform_util, moveFiles_preCancelled_abortsDuringInitialScanWithoutMut
 	EXPECT_FALSE(QFileInfo(QDir(destDir.path()).filePath("a.txt")).exists());
 }
 
-#endif // Q_OS_LINUX
+#elif defined(Q_OS_WIN)
 
+#include <gmock/gmock.h>
+#include "platform/platform_util.h"
+#include <QFile>
+#include <QTemporaryDir>
 
+TEST(tst_platform_util, copyFile_missingDestinationDirectoryFailsWithoutShellUI)
+{
+	QTemporaryDir dir;
+	ASSERT_TRUE(dir.isValid());
+	QFile source(dir.filePath("source.txt"));
+	ASSERT_TRUE(source.open(QIODevice::WriteOnly));
+	source.close();
+
+	const QString destination = dir.filePath("missing/destination.txt");
+	EXPECT_FALSE(copyFile(source.fileName(), destination));
+	EXPECT_FALSE(QFile::exists(destination));
+}
+
+#endif
 

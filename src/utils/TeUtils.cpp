@@ -149,28 +149,9 @@ QString getCurrentItem(TeViewStore* p_store)
 
 void extractArchives(TeViewStore* p_store, const QStringList & list, const QString & targetPath, bool createArchiveFolder)
 {
-	QDir dir;
+	bool failed = !QFileInfo(targetPath).isDir();
 
-	bool bSuccess = true;
-
-	QFileInfo targetInfo(targetPath);
-
-	//target confirm
-	if (targetInfo.exists()) {
-		if (targetInfo.isDir()) {
-			//Acceptale target
-		}
-		else {
-			//Target is not directory
-			bSuccess = false;
-		}
-	}
-	else {
-		//directory is not found.
-		bSuccess = false;
-	}
-
-	if (bSuccess) {
+	if (!failed) {
 		//start extract
 		QProgressDialog progress(QObject::tr(""), QObject::tr("Cancel"), 0, list.size(), p_store->mainWindow());
 		progress.setWindowTitle(QObject::tr("Extract"));
@@ -191,11 +172,12 @@ void extractArchives(TeViewStore* p_store, const QStringList & list, const QStri
 				|| (reader.lastResult() == TeArchive::Reader::RESULT_OK && reader.isEncrypted()
 					&& reader.verifyPassword() != TeArchive::Reader::RESULT_OK);
 			if (needPassword) {
-				bool ok = false;
+				bool passwordCancelled = false;
 				while (true) {
 					TePasswordDialog dlg(p_store->mainWindow());
 					dlg.setPrompt(QObject::tr("Enter the password for \"%1\":").arg(info.fileName()));
 					if (dlg.exec() != QDialog::Accepted) {
+						passwordCancelled = true;
 						break;
 					}
 					reader.setPassword(dlg.password());
@@ -203,14 +185,11 @@ void extractArchives(TeViewStore* p_store, const QStringList & list, const QStri
 					reader.open(list[i]);
 					if (reader.lastResult() == TeArchive::Reader::RESULT_OK
 						&& reader.verifyPassword() == TeArchive::Reader::RESULT_OK) {
-						ok = true;
 						break;
 					}
 				}
-				if (!ok) {
-					bSuccess = false;
-					continue;
-				}
+				if (passwordCancelled)
+					break;
 			}
 
 			QString targetInfo = QObject::tr("Extract ") + QString::asprintf("(%d/%lld) : ",i,list.size()) + info.fileName() + "\n";
@@ -220,14 +199,18 @@ void extractArchives(TeViewStore* p_store, const QStringList & list, const QStri
 			QObject::connect(&reader, &TeArchive::Reader::currentFileInfoChanged, [&progress,&targetInfo](const TeFileInfo& info) {
 				progress.setLabelText(targetInfo + info.path.right(30));
 				});
-			QObject::connect(&reader, &TeArchive::Reader::finished, [&progress]() { progress.setValue(progress.maximum()); });
+			QObject::connect(&reader, &TeArchive::Reader::finished, &progress, &QProgressDialog::reset);
 			QObject::connect(&progress, &QProgressDialog::canceled, &reader, &TeArchive::Reader::cancel);
 
-			bSuccess = reader.extractAll(basePath);
+			const auto result = reader.extractAllResult(basePath);
+			if (result == TeArchive::OperationResult::Cancelled)
+				break;
+			if (result == TeArchive::OperationResult::Failed)
+				failed = true;
 		}
 	}
 
-	if (!bSuccess) {
+	if (failed) {
 		QMessageBox msg(p_store->mainWindow());
 		msg.setIconPixmap(QIcon(":TableEngine/warning.png").pixmap(32, 32));
 		msg.setText(QObject::tr("Extract to following path failed.") + QString("\n") + targetPath);

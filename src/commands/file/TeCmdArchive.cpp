@@ -98,7 +98,7 @@ bool TeCmdArchive::execute(TeViewStore* p_store)
 			return true;
 		}
 
-		if (!p_arc->commit(targetPath, type)) {
+		if (p_arc->commitResult(targetPath, type) == TeArchive::OperationResult::Failed) {
 			QMessageBox msg(p_store->mainWindow());
 			msg.setIconPixmap(QIcon(":TableEngine/warning.png").pixmap(32, 32));
 			msg.setText(QObject::tr("Failed to create the following archive file.") + QString("\n") + targetPath);
@@ -219,7 +219,10 @@ void TeCmdArchive::archiveItems(TeViewStore* p_store, const QStringList & list, 
 			QObject::connect(&writer, &TeArchive::Writer::finished, [&progress]() { progress.setValue(progress.maximum()); });
 			QObject::connect(&progress, &QProgressDialog::canceled, &writer, &TeArchive::Writer::cancel);
 
-			bSuccess = writer.archive(targetPath,type);
+			const auto result = writer.archiveResult(targetPath, type);
+			if (result == TeArchive::OperationResult::Cancelled)
+				return;
+			bSuccess = result == TeArchive::OperationResult::Succeeded;
 		}
 	}
 
