@@ -14,6 +14,7 @@
 #include "utils/TeFileIconProvider.h"
 #include "utils/TeFileInfo.h"
 #include "utils/TeThumbnailProvider.h"
+#include "platform/platform_util.h"
 #include "TeSettings.h"
 
 using namespace ::testing;
@@ -332,9 +333,10 @@ TEST_F(tst_TeRemoteAccess, folders_only_provider_returns_folder_without_stat_whe
     TeFileIconProvider mixed(std::make_unique<KindIconProvider>());
     TeFileIconProvider foldersOnly(std::make_unique<KindIconProvider>(), true);
 
-    // The path does not exist, so a stat-based isDir() would report a file.
+    // The path does not exist, so a stat-based isDir() would report a file,
+    // which gets the name-based (dummy file) icon without touching the remote path.
     const QFileInfo missing("Q:/te_missing_dir/dir");
-    EXPECT_EQ(iconImage(mixed.icon(missing)), iconImage(mixed.icon(QAbstractFileIconProvider::File)));
+    EXPECT_EQ(iconImage(mixed.icon(missing)), iconImage(QIcon(getFileIcon(missing.fileName(), QSize(64, 64)))));
     EXPECT_EQ(iconImage(foldersOnly.icon(missing)), iconImage(foldersOnly.icon(QAbstractFileIconProvider::Folder)));
 }
 
