@@ -94,6 +94,20 @@ cmake --build out/build/Qt-MSVC2022-amd64-Ninja --config Release
 
 `Ninja Multi-Config` ジェネレータを使用しているため、Debug/Release を同一ビルドディレクトリで共存できます。
 
+#### Windows: ヘッダー変更が増分ビルドに反映されない場合
+
+日本語版 MSVC などでは、構成時とビルド時のコンソールコードページが異なると、Ninja が `/showIncludes` の出力を読み取れず、ヘッダーの依存関係を記録できないことがあります。クラスのメンバーを追加した後で古いオブジェクトファイルが混在すると、起動時にメモリが破損し、終了時に `HEAP CORRUPTION DETECTED` として検出されることがあります。
+
+`cmake` と `ninja` が使える同じ MSVC 開発者シェルでコードページを統一し、再構成してから対象構成をクリーンビルドします。以下は日本語環境で CP932 を使う例です。`--fresh` は、以前に別のコードページで検出された `/showIncludes` の接頭辞をキャッシュから引き継がないために指定します。Qt が見つからない場合は、構成コマンドに `-DCMAKE_PREFIX_PATH=C:\Qt\6.11.1\msvc2022_64` のようにキットのパスを指定してください。
+
+```powershell
+chcp 932
+cmake --fresh --preset Qt-MSVC2022-amd64-Ninja
+cmake --build --preset Qt-MSVC2022-amd64-Ninja-debug --target TableEngine --clean-first
+```
+
+VS Code で構成とビルドを行う場合も、両方で同じコードページを使用してください。ビルドログに `メモ: インクルード ファイル:` が大量に出る場合は、依存関係の取り込みに失敗している可能性があります。`ninja -C out\build\Qt-MSVC2022-amd64-Ninja -t deps` で、対象のオブジェクトにヘッダーが記録されていることを確認できます。
+
 ### 5. インストール・パッケージ作成
 
 ```powershell
