@@ -22,12 +22,16 @@
 #include "TeViewStore.h"
 #include "utils/TeUtils.h"
 #include "widgets/TeArchiveFolderView.h"
+#include "widgets/TeFileFolderView.h"
+#include "widgets/TeFileListView.h"
+#include "widgets/TeFileTreeView.h"
 #include "TeSettings.h"
 
 #include <QStringList>
 #include <QInputDialog>
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QPointer>
 
 /**
  * @file TeCmdRename.cpp
@@ -97,6 +101,14 @@ bool TeCmdRename::execute(TeViewStore* p_store)
 			return true;
 		}
 
+		QPointer<TeFileFolderView> folder = qobject_cast<TeFileFolderView*>(p_store->currentFolderView());
+		const bool fromLocalList = folder && !folder->tree()->hasFocus();
+		const QPersistentModelIndex listRoot = fromLocalList
+			? QPersistentModelIndex(folder->list()->rootIndex()) : QPersistentModelIndex();
+		const QString focusedItem = listRoot.isValid() ? getCurrentItem(p_store) : QString();
+		const QString focusedPath = focusedItem.isEmpty() ? QString() : QFileInfo(focusedItem).absoluteFilePath();
+		QString renamedFocusPath;
+
 		for (const auto& path : paths) {
 			QFileInfo info(path);
 			bool ok;
@@ -108,11 +120,15 @@ bool TeCmdRename::execute(TeViewStore* p_store)
 			ok = (inputDlg.exec() == QDialog::Accepted);
 			const QString newName = inputDlg.textValue();
 			if (newName.isEmpty() || !ok) {
-				return true;
+				break;
 			}
 			if (info.fileName() != newName) {
-				bool result = QFile::rename(path, info.absolutePath() + "/" + newName);
-				if (!result) {
+				const QString destination = info.absolutePath() + "/" + newName;
+				if (QFile::rename(path, destination)) {
+					if (!focusedPath.isEmpty() && info.absoluteFilePath() == focusedPath)
+						renamedFocusPath = QFileInfo(destination).absoluteFilePath();
+				}
+				else {
 					QMessageBox msg(p_store->mainWindow());
 					msg.setWindowTitle(QObject::tr("Rename"));
 					msg.setText(QObject::tr("Failed to rename file."));
@@ -122,6 +138,8 @@ bool TeCmdRename::execute(TeViewStore* p_store)
 				}
 			}
 		}
+		if (!renamedFocusPath.isEmpty() && folder && listRoot.isValid() && listRoot == folder->list()->rootIndex())
+			folder->refresh(focusedPath, renamedFocusPath);
 	}
 	return true;
 }

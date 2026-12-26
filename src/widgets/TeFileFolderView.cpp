@@ -34,6 +34,7 @@
 #include "TeFileSortProxyModel.h"
 
 #include <QLayout>
+#include <QFileInfo>
 #include <QFileSystemModel>
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -239,13 +240,15 @@ TeFileListView * TeFileFolderView::list()
 
 void TeFileFolderView::connectListModelSignals()
 {
-	connect(mp_listModel, &QFileSystemModel::directoryLoaded,
-				[this](const QString& )
-		{ if (mp_listView->currentIndex().isValid() == false) {
-			QModelIndex sourceRoot = mp_listSortModel->mapToSource(mp_listView->rootIndex());
-			QModelIndex index = mp_listSortModel->mapFromSource(mp_listModel->index(0, 0, sourceRoot));
-			mp_listView->setCurrentIndex(index);
-		}});
+	connect(mp_listModel, &QFileSystemModel::directoryLoaded, this,
+		[this](const QString& loadedPath) {
+			const QModelIndex sourceRoot = mp_listSortModel->mapToSource(mp_listView->rootIndex());
+			if (!mp_listView->currentIndex().isValid() && sourceRoot.isValid()
+				&& QDir::cleanPath(loadedPath) == QDir::cleanPath(mp_listModel->filePath(sourceRoot))) {
+				QModelIndex index = mp_listSortModel->mapFromSource(mp_listModel->index(0, 0, sourceRoot));
+				mp_listView->setCurrentIndex(index);
+			}
+		});
 }
 
 void TeFileFolderView::refreshIcons()
@@ -256,7 +259,16 @@ void TeFileFolderView::refreshIcons()
 
 void TeFileFolderView::refresh()
 {
+	refresh(QString(), QString());
+}
+
+void TeFileFolderView::refresh(const QString& renamedFrom, const QString& renamedTo)
+{
 	const QString path = mp_listModel->rootPath();
+	const bool followRename = !renamedTo.isEmpty();
+	if (followRename && (path.isEmpty() || QFileInfo(renamedTo).absolutePath() != QDir::cleanPath(path)))
+		return;
+
 	if (path.isEmpty()) {
 		TeFolderView::refresh();
 		return;
@@ -270,14 +282,15 @@ void TeFileFolderView::refresh()
 
 	//Capture current item / multi-selection / scroll position to restore after reload.
 	const QModelIndex curProxy = mp_listView->currentIndex();
-	const QString curPath = curProxy.isValid()
-		? mp_listModel->filePath(mp_listSortModel->mapToSource(curProxy))
-		: QString();
+	const QString curPath = followRename ? renamedTo
+		: (curProxy.isValid() ? mp_listModel->filePath(mp_listSortModel->mapToSource(curProxy)) : QString());
 
 	QStringList selectedPaths;
 	if (mp_listView->selectionModel() != nullptr) {
 		for (const QModelIndex& proxyIndex : mp_listView->selectionModel()->selectedIndexes()) {
-			selectedPaths.append(mp_listModel->filePath(mp_listSortModel->mapToSource(proxyIndex)));
+			const QString selectedPath = mp_listModel->filePath(mp_listSortModel->mapToSource(proxyIndex));
+			selectedPaths.append(followRename && QDir::cleanPath(selectedPath) == renamedFrom
+				? renamedTo : selectedPath);
 		}
 	}
 
@@ -293,23 +306,28 @@ void TeFileFolderView::refresh()
 	newModel->setNameFilterDisables(nameFilterDisables);
 
 	// A rejected root (e.g. vanished share) keeps the old model and view state untouched.
-	QModelIndex rootIndex = newModel->setRootPath(path);
+	const QPersistentModelIndex rootIndex = newModel->setRootPath(path);
 	if (!rootIndex.isValid()) {
 		delete newModel;
 		return;
 	}
+	disconnect(m_listRefreshConnection);
 	mp_listModel = newModel;
 
 	//TeFileSortProxyModel::setSourceModel() disconnects oldModel and connects newModel internally.
 	mp_listSortModel->setSourceModel(newModel);
 	connectListModelSignals();
 
-	//Restore view state once newModel reports the same directory loaded; guard against
-	//a stale callback firing after mp_listModel has since been replaced again.
-	connect(newModel, &QFileSystemModel::directoryLoaded, this,
-		[this, newModel, path, curPath, selectedPaths, scrollValue](const QString& loadedPath)
+	// Ignore unrelated loads without consuming the restore. Navigation cancels it.
+	m_listRefreshConnection = connect(newModel, &QFileSystemModel::directoryLoaded, this,
+		[this, newModel, path, rootIndex, curPath, selectedPaths, scrollValue, followRename](const QString& loadedPath)
 	{
 		if (mp_listModel != newModel || QDir::cleanPath(loadedPath) != QDir::cleanPath(path)) {
+			return;
+		}
+		disconnect(m_listRefreshConnection);
+		const QModelIndex listRoot = mp_listView->rootIndex();
+		if (!rootIndex.isValid() || rootIndex != mp_listSortModel->mapToSource(listRoot)) {
 			return;
 		}
 
@@ -326,12 +344,18 @@ void TeFileFolderView::refresh()
 
 		if (!curPath.isEmpty()) {
 			QModelIndex idx = mp_listSortModel->mapFromSource(newModel->index(curPath));
-			if (idx.isValid())
+			if (followRename && idx.isValid() && idx.parent() == listRoot) {
+				mp_listView->verticalScrollBar()->setValue(scrollValue);
+				mp_listView->selectionModel()->setCurrentIndex(idx, QItemSelectionModel::NoUpdate);
+				mp_listView->scrollTo(idx, QAbstractItemView::EnsureVisible);
+				return;
+			}
+			if (!followRename && idx.isValid())
 				mp_listView->setCurrentIndex(idx);
 		}
 
 		mp_listView->verticalScrollBar()->setValue(scrollValue);
-	}, Qt::SingleShotConnection);
+	});
 
 	auto listSortRoot = mp_listSortModel->mapFromSource(rootIndex);
 	mp_listView->setRootIndex(listSortRoot);
@@ -697,6 +721,9 @@ bool TeFileFolderView::updatePath(const QString& root, const QString& current)
 			}
 		}
 	}
+
+	if (rootChanged || prevListRootIndex != list()->rootIndex())
+		disconnect(m_listRefreshConnection);
 
 	return true;
 }

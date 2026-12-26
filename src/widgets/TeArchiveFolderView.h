@@ -216,6 +216,7 @@ public:
 	 * @return true on success.
 	 */
 	bool commit(const QString& destPath, TeArchive::ArchiveType type);
+	TeArchive::OperationResult commitResult(const QString& destPath, TeArchive::ArchiveType type);
 public slots:
 	/**
 	 * @brief Updates file-type visibility flags and sort order.

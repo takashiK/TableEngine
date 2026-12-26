@@ -105,16 +105,16 @@ bool TeCmdFolderChangeRoot::execute(TeViewStore* p_store)
 			dlg.setHistory(p_folder->getPathHistory());
 		}
 		dlg.setWindowTitle(TeFilePathDialog::tr("Change Root path to"));
-		if (dlg.exec() == QDialog::Accepted) {
-			if (dlg.targetPath().isEmpty()) {
-				QMessageBox msg(p_store->mainWindow());
-				msg.setIconPixmap(QIcon(":TableEngine/warning.png").pixmap(32, 32));
-				msg.setText(QObject::tr("Faild CopyTo Function.\nTarget path is not set."));
-				msg.exec();
-			}
-			else {
-				rootPath = dlg.targetPath();
-			}
+		if (dlg.exec() != QDialog::Accepted)
+			return true;
+
+		rootPath = dlg.targetPath();
+		if (rootPath.isEmpty()) {
+			QMessageBox msg(p_store->mainWindow());
+			msg.setIconPixmap(QIcon(":TableEngine/warning.png").pixmap(32, 32));
+			msg.setText(QObject::tr("Faild CopyTo Function.\nTarget path is not set."));
+			msg.exec();
+			return true;
 		}
 	}
 
