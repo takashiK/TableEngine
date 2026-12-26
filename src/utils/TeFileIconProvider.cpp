@@ -1,5 +1,6 @@
 #include "TeFileIconProvider.h"
 #include "TeRemoteAccess.h"
+#include "platform/platform_util.h"
 
 #include <QCoreApplication>
 #include <QFileIconProvider>
@@ -39,7 +40,12 @@ QIcon TeFileIconProvider::icon(const QFileInfo& info) const
 
 	if (TeRemoteAccess::isLexicalRoot(info.filePath()))
 		return m_drive;
-	return (m_foldersOnly || info.isDir()) ? m_folder : m_file;
+
+	if (m_foldersOnly || info.isDir()) {
+		return m_folder;
+	}
+
+	return QIcon(getFileIcon(info.fileName(),QSize(64,64)));
 }
 
 QString TeFileIconProvider::type(const QFileInfo& info) const
