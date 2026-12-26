@@ -41,6 +41,12 @@ class QFile;
 
 namespace TeArchive {
 
+enum class OperationResult {
+	Succeeded,
+	Failed,
+	Cancelled
+};
+
 /** @brief Archive format type tag. */
 enum ArchiveType {
 	AR_NONE,        ///< Unknown file.
@@ -138,6 +144,7 @@ public:
 	bool isValid() const;
 	/** @brief Returns the detected archive format. */
 	ArchiveType type() const;
+	OperationResult extractAllResult(const QString& destPath);
 
 public slots:
 	/**
@@ -264,6 +271,7 @@ public:
 
 	bool addEntry(const QString& src, const QString& dest);
 	bool addEntries(const QString& base, const QStringList& srcList, const QString& dest=QString());
+	OperationResult archiveResult(const QString& dest, ArchiveType type);
 
 public slots:
 	bool archive(const QString& dest, ArchiveType type);

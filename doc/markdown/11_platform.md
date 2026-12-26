@@ -146,7 +146,10 @@ Qt 6.5 未満（Ubuntu 24.04 の apt パッケージは Qt 6.4）でもヘッダ
 - 操作はワーカースレッド（`TeFileOpWorker`）のイベントキューで**逐次**処理され、  
   新しい操作を投入しても GUI スレッドやコマンドディスパッチャのキューをブロックしません。
 - `TeFileOpWorker` はキュー接続経由で呼び出される `doCopyFiles` / `doCopyFile` / `doMoveFiles` / `doDeleteFiles` を持ち、  
-  完了時にワーカースレッド上で `operationFinished(id, success)` シグナルを発行します。
+  完了時にワーカースレッド上で `operationFinished(id, result)` シグナルを発行します。
+- Windows では Shell の戻り値と中断フラグを確認し、Linux では進捗ダイアログからのキャンセル要求を確認します。
+  アプリ側の警告は失敗時にのみ表示します。この扱いは貼り付けやドラッグ＆ドロップ後のコピーにも適用されます。
+- マネージャの公開シグナル `operationFinished(id, success)` は従来どおり、成功時のみ `success` が `true` です。
 - オーナーウィンドウのハンドルはキュー接続の引数型を登録可能に保つため整数（`quint64`）で受け渡します。
 
 ---

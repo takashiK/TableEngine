@@ -647,14 +647,19 @@ bool TeArchiveFolderView::renameEntry(const QString& virtualPath, const QString&
 
 bool TeArchiveFolderView::commit(const QString& destPath, TeArchive::ArchiveType type)
 {
+	return commitResult(destPath, type) == TeArchive::OperationResult::Succeeded;
+}
+
+TeArchive::OperationResult TeArchiveFolderView::commitResult(const QString& destPath, TeArchive::ArchiveType type)
+{
 	if (m_mode != MODE_WRITABLE) {
-		return false;
+		return TeArchive::OperationResult::Failed;
 	}
 
 	TeArchive::Writer writer;
 	for (auto it = m_stagedFiles.constBegin(); it != m_stagedFiles.constEnd(); ++it) {
 		if (!writer.addEntry(it.value(), it.key())) {
-			return false;
+			return TeArchive::OperationResult::Failed;
 		}
 	}
 
@@ -669,7 +674,7 @@ bool TeArchiveFolderView::commit(const QString& destPath, TeArchive::ArchiveType
 	QObject::connect(&writer, &TeArchive::Writer::finished, &progress, [&progress]() { progress.setValue(progress.maximum()); });
 	QObject::connect(&progress, &QProgressDialog::canceled, &writer, &TeArchive::Writer::cancel);
 
-	return writer.archive(destPath, type);
+	return writer.archiveResult(destPath, type);
 }
 
 bool TeArchiveFolderView::setArchive(const QString & path)

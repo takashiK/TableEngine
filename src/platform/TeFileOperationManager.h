@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include "platform/TeFileOperationResult.h"
+
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -71,7 +73,7 @@ public slots:
 
 signals:
 	/** @brief Emitted on the worker thread when an operation completes. */
-	void operationFinished(quint64 id, bool success);
+	void operationFinished(quint64 id, TeFileOperationResult result);
 };
 
 /**
@@ -111,7 +113,7 @@ signals:
 	void operationFinished(quint64 id, bool success);
 
 private slots:
-	void onWorkerFinished(quint64 id, bool success);
+	void onWorkerFinished(quint64 id, TeFileOperationResult result);
 
 private:
 	quint64 ownerHandle() const;

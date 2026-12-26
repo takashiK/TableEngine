@@ -88,10 +88,10 @@ bool TeCmdGotoFolder::execute(TeViewStore* p_store)
 		dlg.setFavorites(getFavorites());
 		dlg.setHistory(p_view->getPathHistory());
 
-		if(dlg.exec() == QDialog::Accepted)
-		{
-			path = dlg.targetPath();
-		}
+		if (dlg.exec() != QDialog::Accepted)
+			return true;
+
+		path = dlg.targetPath();
 	}
 
 	QDir dir(getCurrentFolder(p_store));

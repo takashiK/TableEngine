@@ -40,6 +40,13 @@
  */
 
 namespace {
+#ifndef Q_OS_WIN
+	TeFileOperationResult resultFromSuccess(bool success)
+	{
+		return success ? TeFileOperationResult::Succeeded : TeFileOperationResult::Failed;
+	}
+#endif
+
 	/**
 	 * @brief Worker thread that initializes a per-thread COM apartment so shell
 	 *        file operations can run off the GUI thread.
@@ -71,26 +78,46 @@ TeFileOpWorker::TeFileOpWorker(QObject* parent)
 
 void TeFileOpWorker::doCopyFiles(quint64 id, const QStringList& files, const QString& path, quint64 owner, quint64 progress)
 {
-	bool success = ::copyFiles(files, path, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress));
-	emit operationFinished(id, success);
+#ifdef Q_OS_WIN
+	Q_UNUSED(progress);
+	const auto result = TeWindowsFileOperations::copyFiles(files, path, static_cast<WId>(owner));
+#else
+	const auto result = resultFromSuccess(::copyFiles(files, path, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress)));
+#endif
+	emit operationFinished(id, result);
 }
 
 void TeFileOpWorker::doCopyFile(quint64 id, const QString& fromFile, const QString& toFile, quint64 owner, quint64 progress)
 {
-	bool success = ::copyFile(fromFile, toFile, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress));
-	emit operationFinished(id, success);
+#ifdef Q_OS_WIN
+	Q_UNUSED(progress);
+	const auto result = TeWindowsFileOperations::copyFile(fromFile, toFile, static_cast<WId>(owner));
+#else
+	const auto result = resultFromSuccess(::copyFile(fromFile, toFile, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress)));
+#endif
+	emit operationFinished(id, result);
 }
 
 void TeFileOpWorker::doMoveFiles(quint64 id, const QStringList& files, const QString& path, quint64 owner, quint64 progress)
 {
-	bool success = ::moveFiles(files, path, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress));
-	emit operationFinished(id, success);
+#ifdef Q_OS_WIN
+	Q_UNUSED(progress);
+	const auto result = TeWindowsFileOperations::moveFiles(files, path, static_cast<WId>(owner));
+#else
+	const auto result = resultFromSuccess(::moveFiles(files, path, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress)));
+#endif
+	emit operationFinished(id, result);
 }
 
 void TeFileOpWorker::doDeleteFiles(quint64 id, const QStringList& files, quint64 owner, quint64 progress)
 {
-	bool success = ::deleteFiles(files, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress));
-	emit operationFinished(id, success);
+#ifdef Q_OS_WIN
+	Q_UNUSED(progress);
+	const auto result = TeWindowsFileOperations::deleteFiles(files, static_cast<WId>(owner));
+#else
+	const auto result = resultFromSuccess(::deleteFiles(files, static_cast<WId>(owner), reinterpret_cast<TeFileOpProgress*>(progress)));
+#endif
+	emit operationFinished(id, result);
 }
 
 //////////////////////////////////////////////////////////////
@@ -105,6 +132,7 @@ TeFileOperationManager::TeFileOperationManager(QObject* parent)
 	mp_thread = new TeFileOpThread(this);
 	mp_worker->moveToThread(mp_thread);
 
+	qRegisterMetaType<TeFileOperationResult>();
 	connect(mp_worker, &TeFileOpWorker::operationFinished,
 	        this, &TeFileOperationManager::onWorkerFinished);
 
@@ -243,17 +271,18 @@ quint64 TeFileOperationManager::deleteFiles(const QStringList& files, const QStr
 	return id;
 }
 
-void TeFileOperationManager::onWorkerFinished(quint64 id, bool success)
+void TeFileOperationManager::onWorkerFinished(quint64 id, TeFileOperationResult result)
 {
-	// Snapshot cancellation before endProgress() destroys the TeFileOpProgress
-	// for this id, so a user-cancelled operation can still be recognized as
-	// such afterwards and never pops up a failure message box.
+#ifdef Q_OS_LINUX
+	// Preserve the Linux progress-based cancellation check before disposing of the reporter.
 	TeFileOpProgress* progress = m_progress.value(id);
-	const bool wasCancelled = (progress != nullptr) && progress->isCancelled();
+	if (result == TeFileOperationResult::Failed && progress && progress->isCancelled())
+		result = TeFileOperationResult::Cancelled;
+#endif
 
 	endProgress(id);
 
-	if (!success && !wasCancelled) {
+	if (result == TeFileOperationResult::Failed) {
 		QString text = m_errorText.value(id);
 		if (!text.isEmpty()) {
 			QMessageBox msg(mp_owner);
@@ -264,5 +293,5 @@ void TeFileOperationManager::onWorkerFinished(quint64 id, bool success)
 	}
 	m_errorText.remove(id);
 
-	emit operationFinished(id, success);
+	emit operationFinished(id, result == TeFileOperationResult::Succeeded);
 }

@@ -55,6 +55,8 @@
 | `CMDID_SYSTEM_FILE_PROPERTY` | `TeCmdProperties` | プロパティ表示 |
 | `CMDID_SYSTEM_FILE_EXIT` | `TeCmdExit` | アプリ終了 |
 
+アーカイブの作成・確定をキャンセルしても失敗警告は表示しません。複数のアーカイブを展開する場合は、パスワード入力や進捗ダイアログでキャンセルすると残りの展開を中止します。完了済みの展開は取り消さず、キャンセル前に検出した失敗は通知します。
+
 ### Edit Commands (`commands/edit/`)
 
 | CmdId | クラス | 説明 |
@@ -89,6 +91,8 @@
 | `CMDID_SYSTEM_FOLDER_GOTO_FOLDER` | `TeCmdGotoFolder` | 指定フォルダへ移動 |
 | `CMDID_SYSTEM_FOLDER_CHANGE_ROOT` | `TeCmdFolderChangeRoot` | ルートパス変更 |
 | `CMDID_SYSTEM_FOLDER_FIND` | `TeCmdFind` | ファイル検索 |
+
+「指定フォルダへ移動」と「ルートパス変更」の入力ダイアログをキャンセルすると、警告を出さず現在の表示を維持します。
 
 ### View Commands (`commands/view/`)
 

@@ -151,6 +151,7 @@
 #include <QStringList>
 #include <QDebug>
 #include <QDir>
+#include <QTemporaryDir>
 #include <QThread>
 #include <QScopedPointer>
 
@@ -777,6 +778,95 @@ TEST(tst_TeArchive, archive_read_cancel)
 	cleanFileTree("debug/test");
 	cleanFileTree("debug/test2");
 	QFile::remove("debug/test.zip");
+}
+
+TEST(tst_TeArchive, extractAllResult_cancelBetweenEntriesKeepsCompletedFile)
+{
+	QTemporaryDir dir;
+	ASSERT_TRUE(dir.isValid());
+	QFile source(dir.filePath("source.txt"));
+	ASSERT_TRUE(source.open(QIODevice::WriteOnly));
+	ASSERT_EQ(source.write("contents"), 8);
+	source.close();
+
+	const QString archivePath = dir.filePath("test.zip");
+	TeArchive::Writer writer;
+	ASSERT_TRUE(writer.addEntry(source.fileName(), "first.txt"));
+	ASSERT_TRUE(writer.addEntry(source.fileName(), "second.txt"));
+	ASSERT_TRUE(writer.archive(archivePath, TeArchive::AR_ZIP));
+
+	TeArchive::Reader reader;
+	ASSERT_TRUE(reader.open(archivePath));
+	int entries = 0;
+	QObject::connect(&reader, &TeArchive::Reader::currentFileInfoChanged, &reader,
+		[&reader, &entries]() {
+			if (++entries == 2)
+				reader.cancel();
+		});
+	const QString dest = dir.filePath("output");
+	EXPECT_EQ(reader.extractAllResult(dest), TeArchive::OperationResult::Cancelled);
+	ASSERT_EQ(entries, 2);
+	QFile completed(QDir(dest).filePath("first.txt"));
+	ASSERT_TRUE(completed.open(QIODevice::ReadOnly));
+	EXPECT_EQ(completed.readAll(), QByteArray("contents"));
+	EXPECT_FALSE(QFile::exists(QDir(dest).filePath("second.txt")));
+}
+
+TEST(tst_TeArchive, extractAllResult_entryWriteFailureIsFailed)
+{
+	QTemporaryDir dir;
+	ASSERT_TRUE(dir.isValid());
+	QFile source(dir.filePath("source.txt"));
+	ASSERT_TRUE(source.open(QIODevice::WriteOnly));
+	ASSERT_EQ(source.write("contents"), 8);
+	source.close();
+
+	const QString archivePath = dir.filePath("test.zip");
+	TeArchive::Writer writer;
+	ASSERT_TRUE(writer.addEntry(source.fileName(), "first.txt"));
+	ASSERT_TRUE(writer.archive(archivePath, TeArchive::AR_ZIP));
+
+	// A regular file used as the destination directory makes output creation fail.
+	const QString dest = dir.filePath("blocker");
+	QFile blocker(dest);
+	ASSERT_TRUE(blocker.open(QIODevice::WriteOnly));
+	blocker.close();
+
+	TeArchive::Reader reader;
+	ASSERT_TRUE(reader.open(archivePath));
+	EXPECT_EQ(reader.extractAllResult(dest), TeArchive::OperationResult::Failed);
+}
+
+TEST(tst_TeArchive, archiveResult_cancelDuringWriteRemovesOutput)
+{
+	QTemporaryDir dir;
+	ASSERT_TRUE(dir.isValid());
+	QFile source(dir.filePath("source.txt"));
+	ASSERT_TRUE(source.open(QIODevice::WriteOnly));
+	ASSERT_GT(source.write("contents"), 0);
+	source.close();
+
+	TeArchive::Writer writer;
+	ASSERT_TRUE(writer.addEntry(source.fileName(), "first.txt"));
+	ASSERT_TRUE(writer.addEntry(source.fileName(), "second.txt"));
+	int entries = 0;
+	QObject::connect(&writer, &TeArchive::Writer::currentFileInfoChanged, &writer,
+		[&entries]() { ++entries; });
+	QObject::connect(&writer, &TeArchive::Writer::valueChanged, &writer, &TeArchive::Writer::cancel);
+	const QString dest = dir.filePath("test.zip");
+	EXPECT_EQ(writer.archiveResult(dest, TeArchive::AR_ZIP), TeArchive::OperationResult::Cancelled);
+	EXPECT_EQ(entries, 1);
+	EXPECT_FALSE(QFile::exists(dest));
+}
+
+TEST(tst_TeArchive, archiveResult_failureIsNotCancelledByCompletionSignal)
+{
+	QTemporaryDir dir;
+	ASSERT_TRUE(dir.isValid());
+	TeArchive::Writer writer;
+	QObject::connect(&writer, &TeArchive::Writer::finished, &writer, &TeArchive::Writer::cancel);
+	EXPECT_EQ(writer.archiveResult(dir.filePath("missing/test.zip"), TeArchive::AR_ZIP),
+		TeArchive::OperationResult::Failed);
 }
 
 namespace {
