@@ -177,6 +177,38 @@ TEST(tst_TeFileFolderView, refresh_reloads_size_and_restores_selection)
 	QTRY_COMPARE_WITH_TIMEOUT(refreshedModel->filePath(proxy->mapToSource(proxy->index(0, 0))), secondPath, 5000);
 }
 
+TEST(tst_TeFileFolderView, refresh_follows_renamed_current_item_after_name_sort)
+{
+	QTemporaryDir directory;
+	ASSERT_TRUE(directory.isValid());
+	const QString originalPath = directory.filePath("a.txt");
+	const QString siblingPath = directory.filePath("m.txt");
+	const QString renamedPath = directory.filePath("z.txt");
+	writeFile(originalPath, 10);
+	writeFile(siblingPath, 20);
+
+	TeFileFolderView view;
+	view.setRootPath(directory.path());
+	QTRY_VERIFY_WITH_TIMEOUT(proxyIndex(view, originalPath).isValid(), 5000);
+	QTRY_VERIFY_WITH_TIMEOUT(proxyIndex(view, siblingPath).isValid(), 5000);
+
+	const QModelIndex originalIndex = proxyIndex(view, originalPath);
+	const QModelIndex siblingIndex = proxyIndex(view, siblingPath);
+	ASSERT_LT(originalIndex.row(), siblingIndex.row());
+	auto* selection = view.list()->selectionModel();
+	selection->select(originalIndex, QItemSelectionModel::ClearAndSelect);
+	selection->select(siblingIndex, QItemSelectionModel::Select);
+	selection->setCurrentIndex(originalIndex, QItemSelectionModel::NoUpdate);
+
+	ASSERT_TRUE(QFile::rename(originalPath, renamedPath));
+	view.refresh(originalPath, renamedPath);
+
+	QTRY_COMPARE_WITH_TIMEOUT(currentPath(view), renamedPath, 5000);
+	EXPECT_GT(view.list()->currentIndex().row(), proxyIndex(view, siblingPath).row());
+	const QStringList expectedPaths{siblingPath, renamedPath};
+	EXPECT_EQ(selectedPaths(view), expectedPaths);
+}
+
 TEST(tst_TeFileFolderView, right_click_background_with_stale_selection_is_not_a_file_target)
 {
 	// Regression test: right-clicking the background while other files remain selected

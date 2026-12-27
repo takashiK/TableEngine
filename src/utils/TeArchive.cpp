@@ -826,18 +826,25 @@ void Reader::clearCancel()
 
 /*!
 	Extract all of data in archive to \a destPath.
-	If any file success to extract then this function return true.
-	but If all of data failed to extract then this function return false.
 
 	\param destPath destination path.
+	Entries that fail to extract are skipped and the remaining entries are still processed.
+
+	\param destPath destination path.
+	\return false on cancellation or if any entry failed to extract.
  */
 bool Reader::extractAll(const QString & destPath)
+{
+	return extractAllResult(destPath) == OperationResult::Succeeded;
+}
+
+OperationResult Reader::extractAllResult(const QString& destPath)
 {
 	TeFileInfo info;
 
 	if (m_path.isEmpty()) {
 		emit finished();
-		return false;
+		return OperationResult::Failed;
 	}
 	
 	QtArchiveInfo arInfo;
@@ -845,19 +852,19 @@ bool Reader::extractAll(const QString & destPath)
 	QFileInfo srcInfo(m_path);
 	if (!srcInfo.isReadable()) {
 		emit finished();
-		return false;
+		return OperationResult::Failed;
 	}
 
 	emit maximumValue(static_cast<int>( (srcInfo.size()-1)/1024+1));
 
 	if (m_cancel) {
 		emit finished();
-		return false;
+		return OperationResult::Cancelled;
 	}
 
 	if (!open_read_archive(&arInfo, m_path, m_password)) {
 		emit finished();
-		return false;
+		return OperationResult::Failed;
 	}
 
 	QString destBase;
@@ -869,15 +876,15 @@ bool Reader::extractAll(const QString & destPath)
 	}
 
 	QDir dir;
-	while (read_next_entry(&arInfo, &info)) {
-
-		if (m_cancel) break;
-
+	bool failed = false;
+	while (!m_cancel && read_next_entry(&arInfo, &info)) {
 		emit currentFileInfoChanged(info);
 		emit valueChanged(archive_read_bytes(&arInfo));
+		if (m_cancel) break;
 
 		if (info.type == TeFileInfo::EN_DIR) {
-			dir.mkpath(destBase + info.path);
+			if (!dir.mkpath(destBase + info.path))
+				failed = true;
 		}
 		else if (info.type == TeFileInfo::EN_FILE) {
 			QFileInfo fileInfo(destBase + info.path);
@@ -885,30 +892,39 @@ bool Reader::extractAll(const QString & destPath)
 				if ((overwrite_check != Q_NULLPTR) && !overwrite_check(&fileInfo)) {
 					continue;
 				}
+				if (m_cancel) break;
 			}
 
-			if (!dir.exists(fileInfo.path())) {
-				dir.mkpath(fileInfo.path());
+			if (!dir.exists(fileInfo.path()) && !dir.mkpath(fileInfo.path())) {
+				failed = true;
+				continue;
 			}
 
 			QFile ofile(fileInfo.filePath());
 			if (!ofile.open(QFile::WriteOnly | QFile::Truncate)) {
+				failed = true;
 				continue;
 			}
 
-			copy_data(&arInfo, &ofile);
+			const bool copied = copy_data(&arInfo, &ofile);
 
 			ofile.close();
 			if (m_cancel) {
 				ofile.remove();
+			}
+			else if (!copied) {
+				failed = true;
 			}
 		}
 	}
 
 	close_read_archive(&arInfo);
 
+	// Completion slots can reset or cancel the progress dialog; the work is already done.
+	const auto result = m_cancel ? OperationResult::Cancelled
+		: (failed ? OperationResult::Failed : OperationResult::Succeeded);
 	emit finished();
-	return true;
+	return result;
 }
 
 /*!
@@ -1300,17 +1316,22 @@ bool Writer::addEntries(const QString & base, const QStringList & srcList, const
  */
 bool Writer::archive(const QString & dest, ArchiveType type)
 {
+	return archiveResult(dest, type) == OperationResult::Succeeded;
+}
+
+OperationResult Writer::archiveResult(const QString& dest, ArchiveType type)
+{
 	emit maximumValue((m_totalBytes - 1) / 1024 + 1);
 
 	if (m_cancel) {
 		emit finished();
-		return false;
+		return OperationResult::Cancelled;
 	}
 
 	QtArchiveInfo arInfo;
 	if (!open_write_archvie(&arInfo, dest, type, m_password)) {
 		emit finished();
-		return false;
+		return OperationResult::Failed;
 	}
 
 	qint64 total = 0;
@@ -1330,6 +1351,7 @@ bool Writer::archive(const QString & dest, ArchiveType type)
 		tInfo.permissions = fileInfo.permissions();
 
 		emit currentFileInfoChanged(tInfo);
+		if (m_cancel) break;
 
 		entry = archive_entry_new();
 		archive_entry_set_pathname(entry, info.dst.toLocal8Bit());
@@ -1350,7 +1372,7 @@ bool Writer::archive(const QString & dest, ArchiveType type)
 			QFile file(info.src);
 			if (file.open(QFile::ReadOnly)) {
 				qint64 length = 0;
-				while ((length = file.read(arInfo.res.buffer, arInfo.res.buffer_size))>0) {
+				while (!m_cancel && (length = file.read(arInfo.res.buffer, arInfo.res.buffer_size)) > 0) {
 					archive_write_data(arInfo.ar, arInfo.res.buffer, length);
 					total += length;
 					emit valueChanged((total-1)/1024+1);
@@ -1365,13 +1387,11 @@ bool Writer::archive(const QString & dest, ArchiveType type)
 	close_write_archive(&arInfo);
 	if (m_cancel) {
 		QFile::remove(dest);
-		return false;
-	}
-	else {
-		emit finished();
+		return OperationResult::Cancelled;
 	}
 
-	return true;
+	emit finished();
+	return OperationResult::Succeeded;
 }
 
 }

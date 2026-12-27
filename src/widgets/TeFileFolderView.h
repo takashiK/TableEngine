@@ -128,6 +128,9 @@ public:
 	 */
 	virtual void refresh() override;
 
+	/** @brief Refreshes the list and follows the renamed current item if it is visible. */
+	void refresh(const QString& renamedFrom, const QString& renamedTo);
+
 	/** @brief Repaints visible tree rows so their icons follow the current remote access modes. */
 	void refreshIcons() override;
 
@@ -197,5 +200,6 @@ private:
 	TeEventFilter* mp_listEvent;         ///< Event filter for the list pane.
 
 	TeHistory m_history;                 ///< Navigation history.
+	QMetaObject::Connection m_listRefreshConnection; ///< Pending restore for the refreshed list root.
 	bool m_updatingPath = false;         ///< True while updatePath() runs; tree selection changes are then not re-entered.
 };
