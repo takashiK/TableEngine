@@ -19,15 +19,18 @@
 ****************************************************************************/
 
 #include <gmock/gmock.h>
+#include <QDragEnterEvent>
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemModel>
 #include <QDir>
 #include <QItemSelectionModel>
+#include <QMimeData>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QScrollBar>
 #include <QStandardItemModel>
+#include "commands/file/TeCmdCopyTo.h"
 #include "widgets/TeFileFolderView.h"
 #include "widgets/TeFileListView.h"
 #include "widgets/TeFileTreeView.h"
@@ -86,6 +89,14 @@ public:
 	using TeFileFolderView::collectFileContextMenuTarget;
 };
 
+class DropCommandDispatcher : public TeDispatchable
+{
+public:
+	TeTypes::WidgetType getType() const override { return TeTypes::WT_NONE; }
+	bool dispatch(TeTypes::WidgetType, QEvent*) override { return false; }
+	MOCK_METHOD(void, execCommand, (TeTypes::CmdId, TeTypes::WidgetType, QEvent*, const TeCmdParam*), (override));
+};
+
 }
 
 
@@ -134,6 +145,66 @@ TEST(tst_TeFileTreeView, horizontal_scrollbar_tracks_expanded_hierarchy)
 	view.collapseAll();
 	QTRY_VERIFY(!view.horizontalScrollBar()->isVisible());
 	EXPECT_EQ(view.horizontalScrollBar()->maximum(), 0);
+}
+
+TEST(tst_TeFileFolderView, copy_drop_reaches_list_and_tree_across_view_modes)
+{
+	QTemporaryDir directory;
+	ASSERT_TRUE(directory.isValid());
+	ASSERT_TRUE(QDir(directory.path()).mkdir("target"));
+	const QString targetPath = directory.filePath("target");
+	const QString sourcePath = directory.filePath("source.txt");
+	writeFile(sourcePath, 1);
+
+	DropCommandDispatcher dispatcher;
+	TeFileFolderView view;
+	view.setDispatcher(&dispatcher);
+	ASSERT_TRUE(view.trySetRootPath(directory.path()));
+	view.resize(600, 400);
+	view.tree()->resize(300, 400);
+	view.show();
+	view.tree()->show();
+	QTRY_VERIFY_WITH_TIMEOUT(proxyIndex(view, targetPath).isValid(), 5000);
+	auto* treeProxy = qobject_cast<TeFileSortProxyModel*>(view.tree()->model());
+	ASSERT_NE(treeProxy, nullptr);
+	auto* treeModel = qobject_cast<QFileSystemModel*>(treeProxy->sourceModel());
+	ASSERT_NE(treeModel, nullptr);
+	const QModelIndex treeTarget = treeProxy->mapFromSource(treeModel->index(targetPath));
+	ASSERT_TRUE(treeTarget.isValid());
+
+	QMimeData mime;
+	mime.setUrls({QUrl::fromLocalFile(sourcePath)});
+	const TeCmdParam expectedParams{
+		{TeCmdCopyTo::PARAM_TARGET_PATH, targetPath},
+		{TeCmdCopyTo::PARAM_FILE_LIST, QStringList{sourcePath}},
+	};
+	const auto dropOnFolder = [&](QAbstractItemView* itemView, const QModelIndex& target, TeTypes::WidgetType type) {
+		SCOPED_TRACE(type);
+		const QPoint pos = itemView->visualRect(target).center();
+		ASSERT_EQ(itemView->indexAt(pos), target);
+		QDragEnterEvent enter(pos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+		QCoreApplication::sendEvent(itemView->viewport(), &enter);
+		ASSERT_TRUE(enter.isAccepted());
+		QDragMoveEvent move(pos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+		QCoreApplication::sendEvent(itemView->viewport(), &move);
+		ASSERT_TRUE(move.isAccepted());
+		EXPECT_CALL(dispatcher, execCommand(TeTypes::CMDID_SYSTEM_FILE_COPY_TO, type, nullptr, testing::Pointee(expectedParams)));
+		QDropEvent drop(pos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+		QCoreApplication::sendEvent(itemView->viewport(), &drop);
+		EXPECT_TRUE(drop.isAccepted());
+	};
+
+	for (const auto mode : {TeTypes::FILEVIEW_LARGE_ICON, TeTypes::FILEVIEW_DETAIL_LIST,
+		TeTypes::FILEVIEW_HUGE_ICON, TeTypes::FILEVIEW_SMALL_ICON}) {
+		SCOPED_TRACE(mode);
+		view.list()->setFileViewMode(TeTypes::FILEINFO_NONE, mode);
+		view.list()->doItemsLayout();
+		EXPECT_TRUE(view.list()->dragEnabled());
+		EXPECT_TRUE(view.list()->viewport()->acceptDrops());
+		EXPECT_EQ(view.list()->defaultDropAction(), Qt::CopyAction);
+		dropOnFolder(view.list(), proxyIndex(view, targetPath), TeTypes::WT_LISTVIEW);
+		dropOnFolder(view.tree(), treeTarget, TeTypes::WT_TREEVIEW);
+	}
 }
 
 TEST(tst_TeFileFolderView, refresh_reloads_size_and_restores_selection)
