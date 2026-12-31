@@ -179,7 +179,7 @@ TeFileFolderView::TeFileFolderView(QWidget *parent)
 	};
 
 	mp_listView->setDragDropMode(QListView::DragDrop);
-	mp_listView->setAcceptDrops(true);
+	mp_listView->setDefaultDropAction(Qt::CopyAction);
 	mp_listSortModel->setDropTarget(TeFileSortProxyModel::DropTargetFolder);
 	mp_listSortModel->setDropFunction([this,dropFunc](const QMimeData* data, Qt::DropAction action, int row, int column, const QModelIndex& parent) {
 		//drag & drop support for listview.

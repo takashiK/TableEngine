@@ -413,6 +413,8 @@ void TeFileListView::setFileViewMode(TeTypes::FileInfoFlags infoFlags, TeTypes::
 		delegate->setInfoFlags(infoFlags);
 	}
 
+	const auto previousDragDropMode = dragDropMode();
+
 	//view mode
 	switch (viewMode) {
 	case TeTypes::FILEVIEW_SMALL_ICON:
@@ -453,6 +455,11 @@ void TeFileListView::setFileViewMode(TeTypes::FileInfoFlags infoFlags, TeTypes::
 		QListView::setResizeMode(QListView::Adjust);
 		QListView::setUniformItemSizes(false);
 		break;
+	}
+
+	// Changing QListView's view mode resets drag and drop to the layout defaults.
+	if (dragDropMode() != previousDragDropMode) {
+		setDragDropMode(previousDragDropMode);
 	}
 }
 

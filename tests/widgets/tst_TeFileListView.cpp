@@ -1780,6 +1780,15 @@ TEST_F(tst_TeFileListView, filename_width_limits_do_not_change_icon_mode_size_hi
     EXPECT_EQ(delegate->sizeHint(iconOption, model.index(0, 0)), original);
 }
 
+TEST_F(tst_TeFileListView, entering_icon_mode_does_not_enable_drag_and_drop)
+{
+    TeFileListView view;
+    view.setFileViewMode(TeTypes::FILEINFO_NONE, TeTypes::FILEVIEW_LARGE_ICON);
+
+    EXPECT_FALSE(view.dragEnabled());
+    EXPECT_FALSE(view.viewport()->acceptDrops());
+}
+
 TEST_F(tst_TeFileListView, list_mode_item_width_is_not_taken_from_last_item_after_icon_mode)
 {
     // Icon modes enable uniform item sizes, which make QListView size every
